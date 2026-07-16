@@ -1,0 +1,31 @@
+import "reflect-metadata";
+import { DataSource } from "typeorm";
+import * as dotenv from "dotenv";
+import { Participant } from "./entities/Participant";
+import { Organization } from "./entities/Organization";
+import { OrganizationMember } from "./entities/OrganizationMember";
+import { ParticipantRoleRequest } from "./entities/ParticipantRoleRequest";
+import { EvidenceDocument } from "./entities/EvidenceDocument";
+import { BlockchainIdentity } from "./entities/BlockchainIdentity";
+
+dotenv.config();
+
+export const AppDataSource = new DataSource({
+  type: "postgres",
+  host: process.env.DB_HOST || "localhost",
+  port: Number(process.env.DB_PORT) || 5432,
+  database: process.env.DB_NAME || "gemtrace",
+  username: process.env.DB_USER || "gemtrace",
+  password: process.env.DB_PASSWORD || "gemtrace_secret",
+  synchronize: false,
+  logging: process.env.NODE_ENV === "development",
+  entities: [
+    Participant,
+    Organization,
+    OrganizationMember,
+    ParticipantRoleRequest,
+    EvidenceDocument,
+    BlockchainIdentity,
+  ],
+  migrations: ["src/infrastructure/database/migrations/*.ts"],
+});
