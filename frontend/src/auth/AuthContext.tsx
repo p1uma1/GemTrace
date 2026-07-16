@@ -23,7 +23,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
+  const initialized = React.useRef(false);
+
   useEffect(() => {
+    // Guard against React 18 Strict Mode double-invocation in development,
+    // which would cause "A 'Keycloak' instance can only be initialized once".
+    if (initialized.current) return;
+    initialized.current = true;
+
     keycloak
       .init({
         onLoad: "check-sso",
