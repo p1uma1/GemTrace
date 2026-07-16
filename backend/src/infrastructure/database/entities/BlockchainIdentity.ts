@@ -6,7 +6,7 @@ import {
   JoinColumn,
   CreateDateColumn,
 } from "typeorm";
-import { BlockchainType } from "../../domain/enums";
+import { BlockchainType } from "../../../domain/enums";
 import { Participant } from "./Participant";
 import { Organization } from "./Organization";
 

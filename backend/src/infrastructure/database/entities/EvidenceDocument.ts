@@ -6,7 +6,7 @@ import {
   JoinColumn,
   CreateDateColumn,
 } from "typeorm";
-import { DocumentType, VerificationStatus } from "../../domain/enums";
+import { DocumentType, VerificationStatus } from "../../../domain/enums";
 
 @Entity("evidence_documents")
 export class EvidenceDocument {

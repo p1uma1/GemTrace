@@ -6,7 +6,7 @@ import {
   JoinColumn,
   CreateDateColumn,
 } from "typeorm";
-import { MembershipStatus } from "../../domain/enums";
+import { MembershipStatus } from "../../../domain/enums";
 import { Organization } from "./Organization";
 import { Participant } from "./Participant";
 

@@ -6,7 +6,7 @@ import {
   UpdateDateColumn,
   OneToMany,
 } from "typeorm";
-import { OrganizationStatus, VerificationStatus } from "../../domain/enums";
+import { OrganizationStatus, VerificationStatus } from "../../../domain/enums";
 import { OrganizationMember } from "./OrganizationMember";
 import { ParticipantRoleRequest } from "./ParticipantRoleRequest";
 import { BlockchainIdentity } from "./BlockchainIdentity";
