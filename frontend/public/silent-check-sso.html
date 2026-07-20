@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <script>
+      // This page is loaded inside a hidden iframe by Keycloak's silent SSO check.
+      // It must post the current URL back to the parent window so Keycloak can
+      // parse the authentication result from the URL hash/query string.
+      parent.postMessage(location.href, location.origin);
+    </script>
+  </body>
+</html>

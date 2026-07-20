@@ -9,7 +9,22 @@ export const participantApi = {
 
 export const roleRequestApi = {
   create: (data: unknown) => api.post("/role-requests", data),
+  createMultiple: (roles: string[]) =>
+    Promise.all(roles.map(role => api.post("/role-requests", { requestedRole: role }))),
   getMe: () => api.get("/role-requests/me"),
+};
+
+export const evidenceApi = {
+  upload: (file: File, documentType: string, role: string) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("documentType", documentType);
+    formData.append("role", role);
+    return api.post("/evidence", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+  getMe: () => api.get("/evidence/me"),
 };
 
 export const organizationApi = {

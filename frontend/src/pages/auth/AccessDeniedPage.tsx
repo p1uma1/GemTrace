@@ -1,22 +1,71 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
+import PageLayout from "../../components/PageLayout";
+import { PrimaryButton } from "../../components/FormField";
 
 export default function AccessDeniedPage() {
-  const { logout } = useAuth();
+  const { isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+
   return (
-    <div style={styles.container}>
-      <h1 style={styles.code}>403</h1>
-      <p style={styles.msg}>Access Denied</p>
-      <p style={styles.sub}>You do not have permission to view this page.</p>
-      <button id="logout-denied" style={styles.btn} onClick={logout}>Sign Out</button>
-    </div>
+    <PageLayout maxWidth="var(--container-sm)">
+      <div style={styles.wrapper}>
+        <div style={styles.icon}>🚫</div>
+        <h1 style={styles.title}>Access Denied</h1>
+        <p style={styles.body}>
+          You don't have permission to view this page. If you believe this is an error, please contact the GemTrace support team.
+        </p>
+        <div style={styles.actions}>
+          <PrimaryButton onClick={() => navigate(isAuthenticated ? "/application-status" : "/login")}>
+            {isAuthenticated ? "Go to My Application" : "Log in"}
+          </PrimaryButton>
+          {isAuthenticated && (
+            <button style={styles.linkBtn} onClick={logout}>Log out</button>
+          )}
+        </div>
+      </div>
+    </PageLayout>
   );
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  container: { minHeight: "100vh", background: "#0f172a", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 },
-  code: { color: "#f87171", fontSize: 80, margin: 0 },
-  msg: { color: "#e2e8f0", fontSize: 22, margin: 0 },
-  sub: { color: "#64748b", fontSize: 15 },
-  btn: { background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)", color: "#94a3b8", borderRadius: 8, padding: "10px 24px", cursor: "pointer", marginTop: 16 },
+  wrapper: {
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "center",
+    gap: "var(--space-6)",
+    textAlign: "center" as const,
+    paddingTop: "var(--space-16)",
+  },
+  icon: { fontSize: "3rem" },
+  title: {
+    fontFamily: "var(--font-serif)",
+    fontSize: "var(--text-3xl)",
+    fontWeight: "var(--weight-regular)" as any,
+    color: "var(--color-text-primary)",
+  },
+  body: {
+    fontSize: "var(--text-base)",
+    color: "var(--color-text-secondary)",
+    lineHeight: "var(--leading-relaxed)",
+    maxWidth: 400,
+    fontFamily: "var(--font-sans)",
+  },
+  actions: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "var(--space-3)",
+    alignItems: "center",
+  },
+  linkBtn: {
+    background: "none",
+    border: "none",
+    cursor: "pointer",
+    fontSize: "var(--text-sm)",
+    color: "var(--color-text-secondary)",
+    textDecoration: "underline",
+    fontFamily: "var(--font-sans)",
+    padding: 0,
+  },
 };

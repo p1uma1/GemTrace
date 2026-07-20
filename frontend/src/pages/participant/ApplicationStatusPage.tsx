@@ -1,21 +1,35 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { participantApi, roleRequestApi } from "../../api/endpoints";
+import PageLayout from "../../components/PageLayout";
+import { PrimaryButton, SecondaryButton } from "../../components/FormField";
+import { INDUSTRY_ROLES } from "../../components/RoleCard";
 
-const STATUS_COLORS: Record<string, string> = {
-  EMAIL_VERIFICATION_PENDING: "#fbbf24",
-  PROFILE_INCOMPLETE: "#94a3b8",
-  REVIEW_PENDING: "#60a5fa",
-  MORE_INFORMATION_REQUIRED: "#f97316",
-  APPROVED: "#34d399",
-  REJECTED: "#f87171",
-  SUSPENDED: "#fb923c",
-  REVOKED: "#6b7280",
+const STATUS_META: Record<string, { label: string; color: string; bg: string; description: string }> = {
+  EMAIL_VERIFICATION_PENDING: { label: "Email Verification Pending", color: "#D97706", bg: "#FFFBEB", description: "Please check your email and verify your address to continue." },
+  REGISTRATION_INCOMPLETE:    { label: "Registration Incomplete",    color: "#2563EB", bg: "#EFF6FF", description: "Please complete your profile and submit your application." },
+  DRAFT:                      { label: "Draft",                      color: "#6B7280", bg: "#F9FAFB", description: "Your application is saved as a draft. Complete and submit when ready." },
+  SUBMITTED:                  { label: "Submitted",                  color: "#2563EB", bg: "#EFF6FF", description: "Your application has been submitted and is awaiting assignment to a reviewer." },
+  UNDER_REVIEW:               { label: "Under Review",               color: "#7C3AED", bg: "#F5F3FF", description: "Our compliance team is reviewing your application." },
+  MORE_INFORMATION_REQUIRED:  { label: "More Information Required",  color: "#D97706", bg: "#FFFBEB", description: "The reviewer has requested additional information. Please update your application." },
+  APPROVED:                   { label: "Approved",                   color: "#16A34A", bg: "#F0FDF4", description: "Congratulations! Your application has been approved." },
+  PARTIALLY_APPROVED:         { label: "Partially Approved",         color: "#0891B2", bg: "#ECFEFF", description: "Some of your requested roles have been approved. See details below." },
+  REJECTED:                   { label: "Rejected",                   color: "#DC2626", bg: "#FEF2F2", description: "Your application has been rejected. Please contact support for details." },
+  SUSPENDED:                  { label: "Suspended",                  color: "#EA580C", bg: "#FFF7ED", description: "Your account has been suspended. Please contact support." },
+};
+
+const ROLE_STATUS_META: Record<string, { label: string; color: string }> = {
+  PENDING:  { label: "Pending Review", color: "#D97706" },
+  APPROVED: { label: "Approved",       color: "#16A34A" },
+  REJECTED: { label: "Rejected",       color: "#DC2626" },
+  REVOKED:  { label: "Revoked",        color: "#6B7280" },
 };
 
 export default function ApplicationStatusPage() {
   const [profile, setProfile] = useState<any>(null);
   const [roleRequests, setRoleRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   useEffect(() => {
     Promise.all([participantApi.getMe(), roleRequestApi.getMe()])
@@ -26,115 +40,257 @@ export default function ApplicationStatusPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <Loader />;
+  if (loading) return <LoadingScreen />;
 
-  const statusColor = STATUS_COLORS[profile?.accountStatus] || "#94a3b8";
+  const statusMeta = STATUS_META[profile?.accountStatus] ?? {
+    label: profile?.accountStatus?.replace(/_/g, " ") ?? "Unknown",
+    color: "#666",
+    bg: "#F5F5F2",
+    description: "",
+  };
+
+  const isIncomplete = ["REGISTRATION_INCOMPLETE", "DRAFT", "EMAIL_VERIFICATION_PENDING"].includes(profile?.accountStatus);
 
   return (
-    <div style={styles.container}>
-      <div style={styles.card}>
+    <PageLayout maxWidth="var(--container-md)">
+      {/* Page header */}
+      <div style={styles.header}>
         <h1 style={styles.title}>Application Status</h1>
+        <p style={styles.subtitle}>
+          Participant code: <strong style={{ fontFamily: "var(--font-sans)" }}>{profile?.participantCode || "—"}</strong>
+        </p>
+      </div>
 
-        <div style={styles.statusBadge(statusColor)}>
-          {profile?.accountStatus?.replace(/_/g, " ")}
+      {/* Status banner */}
+      <div style={{ ...styles.statusBanner, backgroundColor: statusMeta.bg, border: `1px solid ${statusMeta.color}40` }}>
+        <div style={styles.statusLeft}>
+          <span style={{ ...styles.statusBadge, color: statusMeta.color, backgroundColor: `${statusMeta.color}18`, border: `1px solid ${statusMeta.color}40` }}>
+            {statusMeta.label}
+          </span>
+          <p style={styles.statusDesc}>{statusMeta.description}</p>
         </div>
-
-        <div style={styles.section}>
-          <Row label="Participant Code" value={profile?.participantCode} />
-          <Row label="Name" value={`${profile?.firstName} ${profile?.lastName}`} />
-          <Row label="Email" value={profile?.email} />
-          <Row label="Account Type" value={profile?.accountType} />
-          <Row label="Country" value={profile?.country || "—"} />
-        </div>
-
-        <h2 style={styles.sectionTitle}>Role Requests</h2>
-        {roleRequests.length === 0 ? (
-          <p style={{ color: "#64748b" }}>No role requests found.</p>
-        ) : (
-          <div style={styles.section}>
-            {roleRequests.map((rr) => (
-              <div key={rr.id} style={styles.roleRow}>
-                <span style={{ color: "#c7d2fe", fontWeight: 600 }}>{rr.requestedRole}</span>
-                <span style={{ color: STATUS_COLORS[rr.status] || "#94a3b8", fontSize: 13 }}>
-                  {rr.status}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {profile?.accountStatus === "MORE_INFORMATION_REQUIRED" && (
-          <div style={styles.alert}>
-            ⚠️ The administrator has requested more information. Please update your profile.
-          </div>
+        {isIncomplete && (
+          <PrimaryButton onClick={() => navigate("/onboarding/profile")} style={{ flexShrink: 0 }}>
+            Continue Application
+          </PrimaryButton>
         )}
       </div>
-    </div>
+
+      {/* Profile details */}
+      <div style={styles.section}>
+        <div style={styles.sectionHeader}>Personal Information</div>
+        <div style={styles.sectionBody}>
+          <DetailRow label="Name"         value={`${profile?.firstName || ""} ${profile?.lastName || ""}`.trim()} />
+          <DetailRow label="Email"        value={profile?.email} />
+          <DetailRow label="Account Type" value={profile?.accountType} />
+          <DetailRow label="Country"      value={profile?.country || profile?.residenceCountry} />
+        </div>
+      </div>
+
+      {/* Role requests */}
+      {roleRequests.length > 0 && (
+        <div style={styles.section}>
+          <div style={styles.sectionHeader}>Industry Role Requests</div>
+          <div style={styles.sectionBody}>
+            {roleRequests.map(rr => {
+              const roleMeta = INDUSTRY_ROLES.find(r => r.id === rr.requestedRole);
+              const rStatusMeta = ROLE_STATUS_META[rr.status] ?? { label: rr.status, color: "#666" };
+              return (
+                <div key={rr.id} style={styles.roleRow}>
+                  <div style={styles.roleInfo}>
+                    <span style={styles.roleIcon}>{roleMeta?.icon}</span>
+                    <span style={styles.roleLabel}>{roleMeta?.label || rr.requestedRole}</span>
+                  </div>
+                  <span style={{ ...styles.roleBadge, color: rStatusMeta.color, backgroundColor: `${rStatusMeta.color}15`, border: `1px solid ${rStatusMeta.color}30` }}>
+                    {rStatusMeta.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Timeline */}
+      <div style={styles.section}>
+        <div style={styles.sectionHeader}>What happens next?</div>
+        <div style={{ padding: "var(--space-5) var(--space-6)" }}>
+          {[
+            { label: "Application submitted",           done: !isIncomplete },
+            { label: "Compliance review",                done: ["APPROVED","PARTIALLY_APPROVED","REJECTED"].includes(profile?.accountStatus) },
+            { label: "Decision communicated by email",   done: ["APPROVED","PARTIALLY_APPROVED","REJECTED"].includes(profile?.accountStatus) },
+            { label: "Blockchain identity created",      done: profile?.accountStatus === "APPROVED" },
+          ].map((step, i) => (
+            <div key={i} style={styles.timelineStep}>
+              <div style={{ ...styles.timelineDot, ...(step.done ? styles.timelineDotDone : {}) }}>
+                {step.done && (
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                    <path d="M2 5L4 7.5L8 2.5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </div>
+              <span style={{ ...styles.timelineLabel, ...(step.done ? styles.timelineLabelDone : {}) }}>
+                {step.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={styles.footer}>
+        <SecondaryButton onClick={() => navigate("/dashboard")}>
+          Go to Dashboard
+        </SecondaryButton>
+      </div>
+    </PageLayout>
   );
 }
 
-function Row({ label, value }: { label: string; value?: string }) {
+function DetailRow({ label, value }: { label: string; value?: string }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-      <span style={{ color: "#64748b", fontSize: 14 }}>{label}</span>
-      <span style={{ color: "#e2e8f0", fontSize: 14 }}>{value || "—"}</span>
+    <div style={{ display: "flex", justifyContent: "space-between", padding: "var(--space-3) var(--space-6)", borderBottom: "1px solid var(--color-bg-alt)" }}>
+      <span style={{ fontSize: "var(--text-sm)", color: "var(--color-text-secondary)", fontFamily: "var(--font-sans)" }}>{label}</span>
+      <span style={{ fontSize: "var(--text-sm)", color: "var(--color-text-primary)", fontWeight: "var(--weight-medium)" as any, fontFamily: "var(--font-sans)" }}>{value || "—"}</span>
     </div>
   );
 }
 
-function Loader() {
+function LoadingScreen() {
   return (
-    <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", background: "#0f172a" }}>
-      <p style={{ color: "#94a3b8" }}>Loading...</p>
+    <div style={{ minHeight: "100vh", backgroundColor: "var(--color-bg)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: 24, height: 24, border: "2px solid var(--color-border)", borderTopColor: "var(--color-text-primary)", borderRadius: "50%" }} />
     </div>
   );
 }
 
-const styles = {
-  container: {
-    minHeight: "100vh",
-    background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
+const styles: Record<string, React.CSSProperties> = {
+  header: {
+    marginBottom: "var(--space-8)",
+  },
+  title: {
+    fontFamily: "var(--font-serif)",
+    fontSize: "var(--text-3xl)",
+    fontWeight: "var(--weight-regular)" as any,
+    color: "var(--color-text-primary)",
+    marginBottom: "var(--space-2)",
+  },
+  subtitle: {
+    fontSize: "var(--text-sm)",
+    color: "var(--color-text-secondary)",
+    fontFamily: "var(--font-sans)",
+  },
+  statusBanner: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "var(--space-6)",
+    padding: "var(--space-5) var(--space-6)",
+    borderRadius: "var(--radius-lg)",
+    marginBottom: "var(--space-6)",
+    flexWrap: "wrap" as const,
+  },
+  statusLeft: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "var(--space-2)",
+  },
+  statusBadge: {
+    display: "inline-block",
+    padding: "var(--space-1) var(--space-3)",
+    borderRadius: "var(--radius-full)",
+    fontSize: "var(--text-xs)",
+    fontWeight: "var(--weight-semibold)" as any,
+    letterSpacing: "0.04em",
+    fontFamily: "var(--font-sans)",
+  },
+  statusDesc: {
+    fontSize: "var(--text-sm)",
+    color: "var(--color-text-secondary)",
+    fontFamily: "var(--font-sans)",
+    lineHeight: "var(--leading-relaxed)",
+    maxWidth: 480,
+  },
+  section: {
+    border: "1px solid var(--color-border)",
+    borderRadius: "var(--radius-lg)",
+    overflow: "hidden",
+    backgroundColor: "var(--color-surface)",
+    marginBottom: "var(--space-5)",
+  },
+  sectionHeader: {
+    padding: "var(--space-4) var(--space-6)",
+    backgroundColor: "var(--color-bg-alt)",
+    borderBottom: "1px solid var(--color-border)",
+    fontSize: "var(--text-xs)",
+    fontWeight: "var(--weight-semibold)" as any,
+    color: "var(--color-text-secondary)",
+    textTransform: "uppercase" as const,
+    letterSpacing: "0.06em",
+    fontFamily: "var(--font-sans)",
+  },
+  sectionBody: {
+    padding: "var(--space-2) 0",
+  },
+  roleRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: "var(--space-3) var(--space-6)",
+    borderBottom: "1px solid var(--color-bg-alt)",
+  },
+  roleInfo: {
+    display: "flex",
+    alignItems: "center",
+    gap: "var(--space-3)",
+  },
+  roleIcon: { fontSize: "1rem" },
+  roleLabel: {
+    fontSize: "var(--text-sm)",
+    fontWeight: "var(--weight-medium)" as any,
+    color: "var(--color-text-primary)",
+    fontFamily: "var(--font-sans)",
+  },
+  roleBadge: {
+    padding: "var(--space-1) var(--space-3)",
+    borderRadius: "var(--radius-full)",
+    fontSize: "var(--text-xs)",
+    fontWeight: "var(--weight-semibold)" as any,
+    fontFamily: "var(--font-sans)",
+  },
+  timelineStep: {
+    display: "flex",
+    alignItems: "center",
+    gap: "var(--space-3)",
+    padding: "var(--space-3) 0",
+    borderBottom: "1px solid var(--color-bg-alt)",
+  },
+  timelineDot: {
+    width: 24,
+    height: 24,
+    borderRadius: "50%",
+    border: "1.5px solid var(--color-border-input)",
+    backgroundColor: "var(--color-surface)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    padding: 24,
-  } as React.CSSProperties,
-  card: {
-    background: "rgba(255,255,255,0.05)",
-    backdropFilter: "blur(12px)",
-    border: "1px solid rgba(255,255,255,0.1)",
-    borderRadius: 16,
-    padding: "40px 48px",
-    width: "100%",
-    maxWidth: 600,
-  } as React.CSSProperties,
-  title: { color: "#e2e8f0", fontSize: 26, marginBottom: 24 } as React.CSSProperties,
-  statusBadge: (color: string) => ({
-    display: "inline-block",
-    background: `${color}22`,
-    border: `1px solid ${color}`,
-    color,
-    borderRadius: 20,
-    padding: "6px 20px",
-    fontSize: 13,
-    fontWeight: 700,
-    letterSpacing: 1,
-    marginBottom: 32,
-  } as React.CSSProperties),
-  section: { marginBottom: 32 } as React.CSSProperties,
-  sectionTitle: { color: "#94a3b8", fontSize: 16, marginBottom: 16 } as React.CSSProperties,
-  roleRow: {
+    flexShrink: 0,
+  },
+  timelineDotDone: {
+    backgroundColor: "var(--color-text-primary)",
+    borderColor: "var(--color-text-primary)",
+  },
+  timelineLabel: {
+    fontSize: "var(--text-sm)",
+    color: "var(--color-text-secondary)",
+    fontFamily: "var(--font-sans)",
+  },
+  timelineLabelDone: {
+    color: "var(--color-text-primary)",
+    fontWeight: "var(--weight-medium)" as any,
+  },
+  footer: {
     display: "flex",
-    justifyContent: "space-between",
-    padding: "10px 0",
-    borderBottom: "1px solid rgba(255,255,255,0.06)",
-  } as React.CSSProperties,
-  alert: {
-    background: "rgba(249,115,22,0.1)",
-    border: "1px solid rgba(249,115,22,0.4)",
-    borderRadius: 8,
-    padding: "14px 18px",
-    color: "#fdba74",
-    fontSize: 14,
-  } as React.CSSProperties,
+    justifyContent: "flex-start",
+    marginTop: "var(--space-4)",
+  },
 };

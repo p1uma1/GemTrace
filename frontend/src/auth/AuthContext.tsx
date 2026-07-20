@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import keycloak from "./keycloak";
 
 interface AuthContextType {
@@ -33,9 +33,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     keycloak
       .init({
-        onLoad: "check-sso",
-        silentCheckSsoRedirectUri: window.location.origin + "/silent-check-sso.html",
         pkceMethod: "S256",
+        // NOTE: We intentionally do NOT use onLoad: "check-sso" here.
+        // That mode creates a hidden iframe pointing to silentCheckSsoRedirectUri
+        // which causes remounting cycles while the iframe is loading.
+        // Keycloak still detects existing sessions via URL params and
+        // session storage without it.
       })
       .then((auth) => {
         setIsAuthenticated(auth);
@@ -49,33 +52,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const roles: string[] = (keycloak.tokenParsed as any)?.realm_access?.roles || [];
-
-  const user = isAuthenticated && keycloak.tokenParsed
-    ? {
-        sub: keycloak.tokenParsed.sub as string,
-        email: keycloak.tokenParsed.email as string | undefined,
-        firstName: keycloak.tokenParsed.given_name as string | undefined,
-        lastName: keycloak.tokenParsed.family_name as string | undefined,
-        roles,
-      }
-    : null;
-
-  return (
-    <AuthContext.Provider
-      value={{
-        isAuthenticated,
-        isLoading,
-        token: keycloak.token,
-        user,
-        login: () => keycloak.login(),
-        logout: () => keycloak.logout({ redirectUri: window.location.origin + "/login" }),
-        isAdmin: () => roles.includes("ADMIN"),
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  // Stable callbacks — never recreated
+  const login  = useCallback(() => keycloak.login(), []);
+  const logout = useCallback(
+    () => keycloak.logout({ redirectUri: window.location.origin + "/login" }),
+    []
   );
+
+  // Memoize the full context value — only changes when auth state actually changes.
+  // Without this, every AuthProvider render creates a new value object reference,
+  // causing ALL context consumers (NavBar, LoginPage, etc.) to re-render on every tick.
+  const value = useMemo<AuthContextType>(() => {
+    const roles: string[] = (keycloak.tokenParsed as any)?.realm_access?.roles ?? [];
+
+    const user =
+      isAuthenticated && keycloak.tokenParsed
+        ? {
+            sub:       keycloak.tokenParsed.sub as string,
+            email:     keycloak.tokenParsed.email as string | undefined,
+            firstName: keycloak.tokenParsed.given_name as string | undefined,
+            lastName:  keycloak.tokenParsed.family_name as string | undefined,
+            roles,
+          }
+        : null;
+
+    return {
+      isAuthenticated,
+      isLoading,
+      token:   keycloak.token,
+      user,
+      login,
+      logout,
+      isAdmin: () => roles.includes("ADMIN"),
+    };
+  }, [isAuthenticated, isLoading, login, logout]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
