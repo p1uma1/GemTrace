@@ -70,5 +70,15 @@
     }
   ],
   "passwordPolicy": "length(8) and notUsername(undefined) and upperCase(1) and digits(1)",
-  "smtpServer": {}
+  "smtpServer": {
+    "host": "smtp.gmail.com",
+    "port": "587",
+    "from": "",
+    "fromDisplayName": "GemTrace",
+    "ssl": "false",
+    "starttls": "true",
+    "auth": "true",
+    "user": "",
+    "password": ""
+  }
 }

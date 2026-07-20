@@ -44,7 +44,44 @@ npm test
 
 ---
 
-## Seeded admin account
+## Email Setup (Required — once per machine)
+
+Keycloak sends verification emails on registration. You need a Gmail App Password.
+
+### 1. Create a root `.env` file
+
+```bash
+# In the project root (same folder as docker-compose.yml)
+cp backend/.env.example .env
+```
+
+Fill in your Gmail credentials in the root `.env`:
+
+```env
+SMTP_FROM=your.gmail@gmail.com
+SMTP_USERNAME=your.gmail@gmail.com
+SMTP_PASSWORD=your_16_char_app_password   # No spaces
+```
+
+> **How to get a Gmail App Password:**
+> 1. Enable 2-Step Verification: https://myaccount.google.com/security
+> 2. Generate App Password: https://myaccount.google.com/apppasswords
+
+### 2. Start infrastructure then run the SMTP setup script
+
+```powershell
+docker compose up -d
+
+# Wait ~30s for Keycloak to be ready, then:
+.\scripts\init-keycloak.ps1
+```
+
+This injects the SMTP credentials into Keycloak via the Admin API.
+**Run this once on every new machine.** Safe to re-run.
+
+---
+
+
 
 | Field    | Value                  |
 |----------|------------------------|

@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   postgres:
     image: postgres:16-alpine
@@ -41,6 +39,17 @@ services:
 
       KC_HOSTNAME_STRICT: "false"
       KC_HTTP_ENABLED: "true"
+
+      # Gmail SMTP (loaded from backend/.env)
+      KC_SMTP_HOST: ${SMTP_HOST}
+      KC_SMTP_PORT: ${SMTP_PORT}
+      KC_SMTP_FROM: ${SMTP_FROM}
+      KC_SMTP_FROM_DISPLAY_NAME: GemTrace
+      KC_SMTP_USER: ${SMTP_USERNAME}
+      KC_SMTP_PASSWORD: ${SMTP_PASSWORD}
+      KC_SMTP_STARTTLS: "true"
+      KC_SMTP_SSL: "false"
+      KC_SMTP_AUTH: "true"
 
     ports:
       - "8080:8080"
