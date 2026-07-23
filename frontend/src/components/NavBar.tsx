@@ -29,6 +29,12 @@ export default function NavBar() {
               )}
               <button
                 style={styles.linkBtn}
+                onClick={() => navigate("/stones")}
+              >
+                Stones
+              </button>
+              <button
+                style={styles.linkBtn}
                 onClick={() => navigate("/application-status")}
               >
                 My Application

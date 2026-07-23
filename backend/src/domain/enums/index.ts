@@ -60,3 +60,8 @@ export enum MembershipStatus {
   ACTIVE = "ACTIVE",
   INACTIVE = "INACTIVE",
 }
+
+export enum WeightUnit {
+  CT = "CT",
+  GRAM = "GRAM",
+}

@@ -6,7 +6,7 @@ import {
   JoinColumn,
   CreateDateColumn,
 } from "typeorm";
-import { DocumentType, VerificationStatus } from "../../../domain/enums";
+import { VerificationStatus } from "../../../domain/enums";
 
 @Entity("evidence_documents")
 export class EvidenceDocument {
@@ -20,8 +20,13 @@ export class EvidenceDocument {
   @Column({ name: "owner_id" })
   ownerId!: string;
 
-  @Column({ type: "enum", enum: DocumentType, name: "document_type" })
-  documentType!: DocumentType;
+  /** Free text — the frontend offers a broader set of document types than a fixed enum can track */
+  @Column({ name: "document_type" })
+  documentType!: string;
+
+  /** Which industry role (Miner, Trader, etc.) this document supports, if any */
+  @Column({ name: "industry_role", nullable: true })
+  industryRole?: string;
 
   @Column({ name: "original_file_name" })
   originalFileName!: string;

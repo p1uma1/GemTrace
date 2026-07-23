@@ -33,6 +33,12 @@ export const organizationApi = {
   addMember: (id: string, data: unknown) => api.post(`/organizations/${id}/members`, data),
 };
 
+export const gemstoneApi = {
+  create: (data: unknown) => api.post("/gemstones", data),
+  getMine: () => api.get("/gemstones/me"),
+  getById: (id: string) => api.get(`/gemstones/${id}`),
+};
+
 export const adminApi = {
   getPendingParticipants: () => api.get("/admin/participants/pending"),
   getParticipant: (id: string) => api.get(`/admin/participants/${id}`),
