@@ -13,6 +13,7 @@ import { ParticipantRoleRequest } from "./ParticipantRoleRequest";
 import { BlockchainIdentity } from "./BlockchainIdentity";
 import { EvidenceDocument } from "./EvidenceDocument";
 
+
 @Entity("participants")
 export class Participant {
   @PrimaryGeneratedColumn("uuid")
@@ -67,4 +68,5 @@ export class Participant {
 
   @OneToMany(() => EvidenceDocument, (d) => d.uploadedBy)
   documents?: EvidenceDocument[];
+
 }

@@ -1,7 +1,7 @@
 import { AppDataSource } from "../../infrastructure/database/data-source";
 import { Participant } from "../../infrastructure/database/entities/Participant";
 import { ParticipantRoleRequest } from "../../infrastructure/database/entities/ParticipantRoleRequest";
-import { AccountStatus, RoleRequestStatus } from "../../domain/enums";
+import { AccountStatus, AccountType, RoleRequestStatus } from "../../domain/enums";
 import { ConflictError, NotFoundError, ValidationError, ForbiddenError } from "../../domain/errors";
 import { RegisterProfileInput, UpdateProfileInput } from "../dtos";
 
@@ -39,7 +39,7 @@ export class ParticipantService {
     const participant = this.repo.create({
       keycloakUserId,
       participantCode: generateParticipantCode(count + 1),
-      accountType: data.accountType,
+      accountType: data.accountType || AccountType.INDIVIDUAL,
       firstName: data.firstName,
       lastName: data.lastName,
       email: data.email,
@@ -49,13 +49,16 @@ export class ParticipantService {
     });
     await this.repo.save(participant);
 
-    // Create the initial role request in REQUESTED status
-    const roleRequest = this.roleRequestRepo.create({
-      participantId: participant.id,
-      requestedRole: data.requestedRole,
-      status: RoleRequestStatus.REQUESTED,
-    });
-    await this.roleRequestRepo.save(roleRequest);
+    // Role selection now happens later (Step 3 of onboarding) via the dedicated
+    // role-request endpoint — only create one here if the caller explicitly asked.
+    if (data.requestedRole) {
+      const roleRequest = this.roleRequestRepo.create({
+        participantId: participant.id,
+        requestedRole: data.requestedRole,
+        status: RoleRequestStatus.REQUESTED,
+      });
+      await this.roleRequestRepo.save(roleRequest);
+    }
 
     return participant;
   }

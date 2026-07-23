@@ -1,8 +1,8 @@
-# =============================================================================
+﻿# =============================================================================
 # GemTrace - Keycloak SMTP Initializer
 # =============================================================================
 # Run this once after `docker compose up -d` to inject Gmail SMTP credentials
-# into Keycloak. Safe to re-run — it is idempotent.
+# into Keycloak. Safe to re-run -- it is idempotent.
 #
 # Usage:
 #   cd <project-root>
@@ -10,7 +10,7 @@
 # =============================================================================
 
 # --- Load .env from root (same dir as docker-compose.yml) -------------------
-$envFile = Join-Path $PSScriptRoot ".." ".env"
+$envFile = Join-Path (Join-Path $PSScriptRoot "..") ".env"
 if (-not (Test-Path $envFile)) {
     Write-Error "ERROR: .env file not found at $envFile"
     Write-Host "  Copy backend/.env.example to .env in the project root and fill in your SMTP credentials."
@@ -54,11 +54,17 @@ do {
     Start-Sleep -Seconds 5
     $attempt++
     try {
-        $status = Invoke-RestMethod -Uri "http://localhost:8080/health/ready" -Method GET -ErrorAction Stop
+        $status = Invoke-WebRequest -Uri "http://localhost:8080/realms/master/protocol/openid-connect/token" -Method GET -UseBasicParsing -ErrorAction Stop
         Write-Host "      Keycloak is ready!"
         break
     } catch {
-        Write-Host "      Attempt $attempt/$maxAttempts — not ready yet..."
+        if ($_.Exception.Response) {
+            # Server responded (even with an error status like 405) -- it's up
+            Write-Host "      Keycloak is ready!"
+            break
+        } else {
+            Write-Host "      Attempt $attempt/$maxAttempts -- not ready yet..."
+        }
     }
 } while ($attempt -lt $maxAttempts)
 
