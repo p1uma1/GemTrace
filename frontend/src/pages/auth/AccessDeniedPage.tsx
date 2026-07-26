@@ -17,8 +17,8 @@ export default function AccessDeniedPage() {
           You don't have permission to view this page. If you believe this is an error, please contact the GemTrace support team.
         </p>
         <div style={styles.actions}>
-          <PrimaryButton onClick={() => navigate(isAuthenticated ? "/application-status" : "/login")}>
-            {isAuthenticated ? "Go to My Application" : "Log in"}
+          <PrimaryButton onClick={() => navigate(isAuthenticated ? "/stones" : "/login")}>
+            {isAuthenticated ? "Go to Stones" : "Log in"}
           </PrimaryButton>
           {isAuthenticated && (
             <button style={styles.linkBtn} onClick={logout}>Log out</button>

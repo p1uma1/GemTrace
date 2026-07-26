@@ -33,12 +33,6 @@ export default function NavBar() {
               >
                 Stones
               </button>
-              <button
-                style={styles.linkBtn}
-                onClick={() => navigate("/application-status")}
-              >
-                My Application
-              </button>
               <span style={styles.divider} />
               <span style={styles.userEmail}>{user?.email}</span>
               <button style={styles.btnSecondary} onClick={logout}>

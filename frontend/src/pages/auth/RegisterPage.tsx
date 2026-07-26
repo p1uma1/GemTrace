@@ -11,7 +11,7 @@ export default function RegisterPage() {
 
   React.useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      navigate("/onboarding/profile", { replace: true });
+      navigate("/stones", { replace: true });
     }
   }, [isAuthenticated, isLoading, navigate]);
 
@@ -43,12 +43,8 @@ export default function RegisterPage() {
           {/* Steps preview */}
           <div style={styles.stepsList}>
             {[
-              "Create your account & verify email",
-              "Complete your personal & business details",
-              "Select your industry roles",
-              "Upload supporting evidence",
-              "Accept the Code of Conduct",
-              "Submit for compliance review",
+              "Create your account",
+              "Start adding your gemstones",
             ].map((step, i) => (
               <div key={i} style={styles.stepItem}>
                 <div style={styles.stepNum}>{i + 1}</div>
