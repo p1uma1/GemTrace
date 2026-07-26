@@ -11,11 +11,6 @@ import AccessDeniedPage from "./pages/auth/AccessDeniedPage";
 
 
 
-// Participant pages
-import CompleteProfilePage    from "./pages/participant/CompleteProfilePage";
-import ApplicationStatusPage  from "./pages/participant/ApplicationStatusPage";
-import DashboardPage          from "./pages/participant/DashboardPage";
-
 // Admin pages
 import AdminParticipantsPage       from "./pages/admin/AdminParticipantsPage";
 import AdminParticipantDetailPage  from "./pages/admin/AdminParticipantDetailPage";
@@ -57,25 +52,20 @@ export default function App() {
 
       
 
-          {/* Participant — authenticated */}
-          <Route path="/complete-profile"    element={<ProtectedRoute><CompleteProfilePage /></ProtectedRoute>} />
-          <Route path="/application-status"  element={<ProtectedRoute><ApplicationStatusPage /></ProtectedRoute>} />
-          <Route path="/dashboard"           element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
-
           {/* Admin */}
           <Route path="/admin/participants"     element={<ProtectedRoute requireAdmin><AdminParticipantsPage /></ProtectedRoute>} />
           <Route path="/admin/participants/:id" element={<ProtectedRoute requireAdmin><AdminParticipantDetailPage /></ProtectedRoute>} />
           <Route path="/admin/role-requests"    element={<ProtectedRoute requireAdmin><AdminRoleRequestsPage /></ProtectedRoute>} />
 
-{/* Stones — Add Gemstone wizard */}
-<Route path="/stones"                  element={<ProtectedRoute><StonesListPage /></ProtectedRoute>} />
-<Route path="/stones/new/info"          element={<ProtectedRoute><AddStoneStep1Info /></ProtectedRoute>} />
-<Route path="/stones/new/lab"           element={<ProtectedRoute><AddStoneStep2Lab /></ProtectedRoute>} />
-<Route path="/stones/new/additional"    element={<ProtectedRoute><AddStoneStep3Additional /></ProtectedRoute>} />
-<Route path="/stones/new/tracer"        element={<ProtectedRoute><AddStoneStep4Tracer /></ProtectedRoute>} />
-<Route path="/stones/new/preview"       element={<ProtectedRoute><AddStoneStep5Preview /></ProtectedRoute>} />
-<Route path="/stones/success"           element={<ProtectedRoute><StoneSuccessPage /></ProtectedRoute>} />
-<Route path="/stones/:id"               element={<ProtectedRoute><StoneDetailPage /></ProtectedRoute>} />
+          {/* Stones — Add Gemstone wizard */}
+          <Route path="/stones"                  element={<ProtectedRoute><StonesListPage /></ProtectedRoute>} />
+          <Route path="/stones/new/info"          element={<ProtectedRoute><AddStoneStep1Info /></ProtectedRoute>} />
+          <Route path="/stones/new/lab"           element={<ProtectedRoute><AddStoneStep2Lab /></ProtectedRoute>} />
+          <Route path="/stones/new/additional"    element={<ProtectedRoute><AddStoneStep3Additional /></ProtectedRoute>} />
+          <Route path="/stones/new/tracer"        element={<ProtectedRoute><AddStoneStep4Tracer /></ProtectedRoute>} />
+          <Route path="/stones/new/preview"       element={<ProtectedRoute><AddStoneStep5Preview /></ProtectedRoute>} />
+          <Route path="/stones/success"           element={<ProtectedRoute><StoneSuccessPage /></ProtectedRoute>} />
+          <Route path="/stones/:id"               element={<ProtectedRoute><StoneDetailPage /></ProtectedRoute>} />
 
           {/* Default */}
           <Route path="/" element={<Navigate to="/login" replace />} />

@@ -14,16 +14,16 @@ router.post("/", authenticate, async (req: Request, res: Response, next: NextFun
   } catch (e) { next(e); }
 });
 
-router.get("/me", authenticate, async (req: Request, res: Response, next: NextFunction) => {
+router.get("/", authenticate, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const gemstones = await service.getMyGemstones(req.user!.sub);
+    const gemstones = await service.getAllGemstones();
     res.json(gemstones);
   } catch (e) { next(e); }
 });
 
 router.get("/:id", authenticate, async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const gemstone = await service.getGemstoneById(req.params.id, req.user!.sub);
+    const gemstone = await service.getGemstoneById(req.params.id);
     res.json(gemstone);
   } catch (e) { next(e); }
 });
