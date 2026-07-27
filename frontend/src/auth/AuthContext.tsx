@@ -13,6 +13,7 @@ interface AuthContextType {
     roles: string[];
   } | null;
   login: () => void;
+  register: () => void;
   logout: () => void;
   isAdmin: () => boolean;
 }
@@ -33,12 +34,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     keycloak
       .init({
+        onLoad: "check-sso",
+        silentCheckSsoRedirectUri: window.location.origin + "/silent-check-sso.html",
         pkceMethod: "S256",
-        // NOTE: We intentionally do NOT use onLoad: "check-sso" here.
-        // That mode creates a hidden iframe pointing to silentCheckSsoRedirectUri
-        // which causes remounting cycles while the iframe is loading.
-        // Keycloak still detects existing sessions via URL params and
-        // session storage without it.
       })
       .then((auth) => {
         setIsAuthenticated(auth);
@@ -53,7 +51,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Stable callbacks — never recreated
-  const login  = useCallback(() => keycloak.login(), []);
+  const login    = useCallback(() => keycloak.login(), []);
+  const register = useCallback(
+    () => keycloak.register({ redirectUri: window.location.origin + "/onboarding/profile" }),
+    []
+  );
   const logout = useCallback(
     () => keycloak.logout({ redirectUri: window.location.origin + "/login" }),
     []
@@ -82,10 +84,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       token:   keycloak.token,
       user,
       login,
+      register,
       logout,
       isAdmin: () => roles.includes("ADMIN"),
     };
-  }, [isAuthenticated, isLoading, login, logout]);
+  }, [isAuthenticated, isLoading, login, register, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

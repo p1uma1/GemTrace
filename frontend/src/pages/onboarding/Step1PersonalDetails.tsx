@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import toast from "react-hot-toast";
+import { useAuth } from "../../auth/AuthContext";
 import OnboardingLayout from "./OnboardingLayout";
 import { FormField, FieldRow, inputStyle, selectStyle, PrimaryButton } from "../../components/FormField";
 
@@ -38,14 +39,19 @@ const COUNTRIES = [
 
 export default function Step1PersonalDetails() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
 
-  // Pre-populate from localStorage draft if exists
+  // Pre-populate from localStorage draft or Keycloak token
   const draft = JSON.parse(localStorage.getItem("onboarding_step1") || "{}");
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: draft,
+    defaultValues: {
+      firstName: user?.firstName || "",
+      lastName:  user?.lastName || "",
+      ...draft,
+    },
   });
 
   const onSubmit = (data: FormData) => {

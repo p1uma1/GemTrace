@@ -22,14 +22,14 @@ export enum RoleRequestStatus {
 }
 
 export enum IndustryRole {
-  MINER = "MINER",
-  TRADER = "TRADER",
-  TRANSPORTER = "TRANSPORTER",
-  CUTTER = "CUTTER",
-  LAB = "LAB",
-  AUDITOR = "AUDITOR",
-  MANUFACTURER = "MANUFACTURER",
-  RETAILER = "RETAILER",
+  MINER       = "MINER",
+  GEM_LAB     = "GEM_LAB",
+  TRADER      = "TRADER",
+  JEWELLER    = "JEWELLER",
+  CUTTER      = "CUTTER",
+  RETAILER    = "RETAILER",
+  TREATER     = "TREATER",
+  WATCHMAKER  = "WATCHMAKER",
 }
 
 export enum BlockchainType {
