@@ -29,24 +29,41 @@ export class ParticipantService {
   private roleRequestRepo = AppDataSource.getRepository(ParticipantRoleRequest);
 
   async registerProfile(keycloakUserId: string, data: RegisterProfileInput) {
-    const existing = await this.repo.findOne({ where: { keycloakUserId } });
-    if (existing) throw new ConflictError("Profile already exists for this user");
+    let participant = await this.repo.findOne({ where: { keycloakUserId } });
+
+    if (participant) {
+      if (participant.accountStatus !== AccountStatus.PROFILE_INCOMPLETE) {
+        throw new ConflictError("Profile already exists for this user");
+      }
+    }
 
     const emailExists = await this.repo.findOne({ where: { email: data.email } });
-    if (emailExists) throw new ConflictError("Email is already registered");
+    if (emailExists && (!participant || emailExists.id !== participant.id)) {
+      throw new ConflictError("Email is already registered");
+    }
 
-    const count = await this.repo.count();
-    const participant = this.repo.create({
-      keycloakUserId,
-      participantCode: generateParticipantCode(count + 1),
-      accountType: data.accountType || AccountType.INDIVIDUAL,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      email: data.email,
-      country: data.country,
-      phone: data.phone,
-      accountStatus: AccountStatus.PROFILE_INCOMPLETE,
-    });
+    if (participant) {
+      participant.accountType = data.accountType || participant.accountType || AccountType.INDIVIDUAL;
+      participant.firstName = data.firstName;
+      participant.lastName = data.lastName;
+      participant.email = data.email;
+      participant.country = data.country;
+      participant.phone = data.phone;
+    } else {
+      const count = await this.repo.count();
+      participant = this.repo.create({
+        keycloakUserId,
+        participantCode: generateParticipantCode(count + 1),
+        accountType: data.accountType || AccountType.INDIVIDUAL,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        country: data.country,
+        phone: data.phone,
+        accountStatus: AccountStatus.PROFILE_INCOMPLETE,
+      });
+    }
+
     await this.repo.save(participant);
 
     // Role selection now happens later (Step 3 of onboarding) via the dedicated
