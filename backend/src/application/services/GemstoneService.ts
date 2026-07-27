@@ -1,6 +1,6 @@
 import { AppDataSource } from "../../infrastructure/database/data-source";
 import { Gemstone } from "../../infrastructure/database/entities/Gemstone";
-import { NotFoundError, ForbiddenError } from "../../domain/errors";
+import { NotFoundError } from "../../domain/errors";
 import { CreateGemstoneInput } from "../dtos";
 
 function generateGemstoneCode(seq: number): string {
@@ -20,19 +20,17 @@ export class GemstoneService {
     return this.repo.save(gemstone);
   }
 
-  async getMyGemstones(keycloakUserId: string) {
+  /** Returns every gemstone in the system, visible to any authenticated user. */
+  async getAllGemstones() {
     return this.repo.find({
-      where: { ownerId: keycloakUserId },
       order: { createdAt: "DESC" },
     });
   }
 
-  async getGemstoneById(id: string, keycloakUserId: string) {
+  /** Any authenticated user may view any gemstone's detail — ownerId is provenance, not an access boundary. */
+  async getGemstoneById(id: string) {
     const gemstone = await this.repo.findOne({ where: { id } });
     if (!gemstone) throw new NotFoundError("Gemstone not found");
-    if (gemstone.ownerId !== keycloakUserId) {
-      throw new ForbiddenError("You do not have access to this gemstone");
-    }
     return gemstone;
   }
 }

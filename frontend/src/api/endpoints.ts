@@ -35,7 +35,7 @@ export const organizationApi = {
 
 export const gemstoneApi = {
   create: (data: unknown) => api.post("/gemstones", data),
-  getMine: () => api.get("/gemstones/me"),
+  getAll: () => api.get("/gemstones"),
   getById: (id: string) => api.get(`/gemstones/${id}`),
 };
 

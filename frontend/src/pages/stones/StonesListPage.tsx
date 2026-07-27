@@ -25,9 +25,9 @@ export default function StonesListPage() {
 
   useEffect(() => {
     gemstoneApi
-      .getMine()
+      .getAll()
       .then((res) => setStones(res.data))
-      .catch((e) => toast.error(e?.message || "Failed to load your stones"))
+      .catch((e) => toast.error(e?.message || "Failed to load stones"))
       .finally(() => setLoading(false));
   }, []);
 
@@ -42,7 +42,7 @@ export default function StonesListPage() {
         <div>
           <h1 style={styles.title}>Stones</h1>
           <p style={styles.subtitle}>
-            Below are all the stones in your inventory. Click "Add a New Stone" to start adding more.
+            Below are all the stones added to GemTrace. Click "Add a New Stone" to add another.
           </p>
         </div>
         <PrimaryButton onClick={startNewStone}>Add a New Stone</PrimaryButton>

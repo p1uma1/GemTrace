@@ -11,7 +11,7 @@ export default function LoginPage() {
 
   React.useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      navigate("/application-status", { replace: true });
+      navigate("/stones", { replace: true });
     }
   }, [isAuthenticated, isLoading, navigate]);
 

@@ -21,7 +21,7 @@ export default function RegisterPage() {
 
   React.useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      navigate("/onboarding/profile", { replace: true });
+      navigate("/stones", { replace: true });
     }
   }, [isAuthenticated, isLoading, navigate]);
 
