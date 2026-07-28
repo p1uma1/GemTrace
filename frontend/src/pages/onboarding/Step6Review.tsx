@@ -76,7 +76,7 @@ const sectionStyles: Record<string, React.CSSProperties> = {
 
 export default function Step6Review() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, fetchParticipant } = useAuth();
   const [submitting, setSubmitting] = useState(false);
 
   const step1 = JSON.parse(localStorage.getItem("onboarding_step1") || "{}");
@@ -105,6 +105,7 @@ export default function Step6Review() {
 
       await participantApi.registerProfile(payload);
       await participantApi.submitForReview();
+      await fetchParticipant();
 
       // Clear localStorage draft
       ["onboarding_step1","onboarding_step2","onboarding_step3_roles","onboarding_step5"].forEach(k =>

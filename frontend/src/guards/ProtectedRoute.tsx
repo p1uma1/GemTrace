@@ -1,5 +1,5 @@
 import React from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 
 interface Props {
@@ -8,9 +8,10 @@ interface Props {
 }
 
 export function ProtectedRoute({ children, requireAdmin: adminOnly = false }: Props) {
-  const { isAuthenticated, isLoading, isAdmin } = useAuth();
+  const { isAuthenticated, isLoading, isAdmin, participantStatus, isParticipantLoading } = useAuth();
+  const location = useLocation();
 
-  if (isLoading) {
+  if (isLoading || (isAuthenticated && isParticipantLoading)) {
     return (
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>
         <p>Loading...</p>
@@ -19,7 +20,51 @@ export function ProtectedRoute({ children, requireAdmin: adminOnly = false }: Pr
   }
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (adminOnly && !isAdmin()) return <Navigate to="/access-denied" replace />;
+
+  if (adminOnly) {
+    if (!isAdmin()) return <Navigate to="/access-denied" replace />;
+    return <>{children}</>;
+  }
+
+  const path = location.pathname;
+  const isOnboardingRoute = path.startsWith("/onboarding") || path === "/complete-profile";
+  const isStatusRoute = path === "/application-status";
+
+  const isIncomplete = !participantStatus || participantStatus === "NOT_FOUND" || participantStatus === "PROFILE_INCOMPLETE";
+  const isPendingReview = participantStatus === "REVIEW_PENDING" || participantStatus === "MORE_INFORMATION_REQUIRED";
+  const isApproved = participantStatus === "APPROVED";
+
+  // 1. If participant profile is not completed yet:
+  if (isIncomplete) {
+    if (!isOnboardingRoute) {
+      return <Navigate to="/onboarding/profile" replace />;
+    }
+    return <>{children}</>;
+  }
+
+  // 2. If application is under review or requires more info:
+  if (isPendingReview) {
+    if (!isStatusRoute) {
+      return <Navigate to="/application-status" replace />;
+    }
+    return <>{children}</>;
+  }
+
+  // 3. If application is rejected, suspended, or revoked:
+  if (["REJECTED", "SUSPENDED", "REVOKED"].includes(participantStatus || "")) {
+    if (!isStatusRoute) {
+      return <Navigate to="/application-status" replace />;
+    }
+    return <>{children}</>;
+  }
+
+  // 4. If application is APPROVED:
+  if (isApproved) {
+    if (isOnboardingRoute) {
+      return <Navigate to="/dashboard" replace />;
+    }
+    return <>{children}</>;
+  }
 
   return <>{children}</>;
 }
