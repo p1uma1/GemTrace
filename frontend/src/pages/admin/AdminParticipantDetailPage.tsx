@@ -54,12 +54,28 @@ export default function AdminParticipantDetailPage() {
         </div>
 
         <h2 style={styles.sub}>Role Requests</h2>
-        {participant.roleRequests?.length === 0 ? (
-          <p style={{ color: "#64748b" }}>None</p>
-        ) : participant.roleRequests?.map((r: any) => (
+        {!participant.roleRequests || participant.roleRequests.length === 0 ? (
+          <p style={{ color: "#64748b", marginBottom: 24 }}>None</p>
+        ) : participant.roleRequests.map((r: any) => (
           <div key={r.id} style={styles.roleRow}>
             <span style={{ color: "#c7d2fe" }}>{r.requestedRole}</span>
             <span style={{ color: "#60a5fa", fontSize: 13 }}>{r.status}</span>
+          </div>
+        ))}
+
+        <h2 style={{ ...styles.sub, marginTop: 24 }}>Uploaded Evidence Documents</h2>
+        {!participant.evidenceDocuments || participant.evidenceDocuments.length === 0 ? (
+          <p style={{ color: "#64748b", marginBottom: 24 }}>No evidence documents uploaded.</p>
+        ) : participant.evidenceDocuments.map((doc: any) => (
+          <div key={doc.id} style={styles.roleRow}>
+            <div>
+              <span style={{ color: "#c7d2fe", fontWeight: 600 }}>{doc.documentType}</span>
+              <span style={{ color: "#94a3b8", fontSize: 13, marginLeft: 8 }}>({doc.originalFileName})</span>
+              {doc.industryRole && <span style={{ color: "#818cf8", fontSize: 12, marginLeft: 8 }}>[{doc.industryRole}]</span>}
+            </div>
+            <span style={{ color: doc.verificationStatus === "VERIFIED" ? "#34d399" : "#f97316", fontSize: 13 }}>
+              {doc.verificationStatus || "UNVERIFIED"}
+            </span>
           </div>
         ))}
 

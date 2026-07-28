@@ -1,6 +1,7 @@
 import { AppDataSource } from "../../infrastructure/database/data-source";
 import { Participant } from "../../infrastructure/database/entities/Participant";
 import { ParticipantRoleRequest } from "../../infrastructure/database/entities/ParticipantRoleRequest";
+import { EvidenceDocument } from "../../infrastructure/database/entities/EvidenceDocument";
 import { AccountStatus, AccountType, RoleRequestStatus } from "../../domain/enums";
 import { ConflictError, NotFoundError, ValidationError, ForbiddenError } from "../../domain/errors";
 import { RegisterProfileInput, UpdateProfileInput } from "../dtos";
@@ -117,7 +118,11 @@ export class ParticipantService {
       relations: ["roleRequests", "memberships"],
     });
     if (!p) throw new NotFoundError("Participant not found");
-    return p;
+    const evidenceDocuments = await AppDataSource.getRepository(EvidenceDocument).find({
+      where: { ownerId: id },
+      order: { uploadedAt: "DESC" },
+    });
+    return { ...p, evidenceDocuments };
   }
 
   async approveParticipant(participantId: string, adminKeycloakId: string, comment?: string) {
