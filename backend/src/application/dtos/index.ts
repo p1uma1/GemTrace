@@ -8,6 +8,7 @@ export const RegisterProfileDto = z.object({
   country: z.string().min(1),
   accountType: z.nativeEnum(AccountType).optional(),
   requestedRole: z.nativeEnum(IndustryRole).optional(),
+  requestedRoles: z.array(z.nativeEnum(IndustryRole)).optional(),
   phone: z.string().optional(),
 });
 

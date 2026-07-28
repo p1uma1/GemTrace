@@ -8,9 +8,9 @@ interface Props {
 }
 
 export function ProtectedRoute({ children, requireAdmin: adminOnly = false }: Props) {
-  const { isAuthenticated, isLoading, isAdmin, participantStatus, isParticipantLoading } = useAuth();
+  const { isAuthenticated, isLoading, isAdmin, user,participantStatus, isParticipantLoading } = useAuth();
   const location = useLocation();
-
+  
   if (isLoading || (isAuthenticated && isParticipantLoading)) {
     return (
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}>
@@ -18,6 +18,7 @@ export function ProtectedRoute({ children, requireAdmin: adminOnly = false }: Pr
       </div>
     );
   }
+  console.log("user data",user)
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 

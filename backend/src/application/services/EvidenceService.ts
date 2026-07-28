@@ -2,11 +2,13 @@ import { randomUUID } from "crypto";
 import { AppDataSource } from "../../infrastructure/database/data-source";
 import { EvidenceDocument } from "../../infrastructure/database/entities/EvidenceDocument";
 import { Participant } from "../../infrastructure/database/entities/Participant";
-import { AccountStatus, AccountType } from "../../domain/enums";
+import { ParticipantRoleRequest } from "../../infrastructure/database/entities/ParticipantRoleRequest";
+import { AccountStatus, AccountType, IndustryRole, RoleRequestStatus } from "../../domain/enums";
 
 export class EvidenceService {
   private repo = AppDataSource.getRepository(EvidenceDocument);
   private participantRepo = AppDataSource.getRepository(Participant);
+  private roleRequestRepo = AppDataSource.getRepository(ParticipantRoleRequest);
 
   async uploadDocument(
     keycloakUserId: string,
@@ -28,6 +30,20 @@ export class EvidenceService {
         accountStatus: AccountStatus.PROFILE_INCOMPLETE,
       });
       await this.participantRepo.save(participant);
+    }
+
+    if (industryRole && Object.values(IndustryRole).includes(industryRole as any)) {
+      const existingRoleReq = await this.roleRequestRepo.findOne({
+        where: { participantId: participant.id, requestedRole: industryRole as any },
+      });
+      if (!existingRoleReq) {
+        const roleRequest = this.roleRequestRepo.create({
+          participantId: participant.id,
+          requestedRole: industryRole as any,
+          status: RoleRequestStatus.REQUESTED,
+        });
+        await this.roleRequestRepo.save(roleRequest);
+      }
     }
 
     const doc = this.repo.create({
