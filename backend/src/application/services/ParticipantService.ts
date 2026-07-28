@@ -1,3 +1,4 @@
+import { In } from "typeorm";
 import { AppDataSource } from "../../infrastructure/database/data-source";
 import { Participant } from "../../infrastructure/database/entities/Participant";
 import { ParticipantRoleRequest } from "../../infrastructure/database/entities/ParticipantRoleRequest";
@@ -14,7 +15,11 @@ const VALID_TRANSITIONS: Record<AccountStatus, AccountStatus[]> = {
     AccountStatus.REJECTED,
     AccountStatus.MORE_INFORMATION_REQUIRED,
   ],
-  [AccountStatus.MORE_INFORMATION_REQUIRED]: [AccountStatus.REVIEW_PENDING],
+  [AccountStatus.MORE_INFORMATION_REQUIRED]: [
+    AccountStatus.APPROVED,
+    AccountStatus.REJECTED,
+    AccountStatus.REVIEW_PENDING,
+  ],
   [AccountStatus.APPROVED]: [AccountStatus.SUSPENDED, AccountStatus.REVOKED],
   [AccountStatus.REJECTED]: [],
   [AccountStatus.SUSPENDED]: [AccountStatus.APPROVED, AccountStatus.REVOKED],
@@ -106,7 +111,7 @@ export class ParticipantService {
 
   async getPendingParticipants() {
     return this.repo.find({
-      where: { accountStatus: AccountStatus.REVIEW_PENDING },
+      where: { accountStatus: In([AccountStatus.REVIEW_PENDING, AccountStatus.MORE_INFORMATION_REQUIRED]) },
       relations: ["roleRequests"],
       order: { createdAt: "ASC" },
     });

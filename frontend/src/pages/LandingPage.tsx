@@ -6,19 +6,18 @@ import { PrimaryButton, SecondaryButton } from "../components/FormField";
 import { INDUSTRY_ROLES } from "../components/RoleCard";
 
 export default function LandingPage() {
-  const { register, login, isAuthenticated, isLoading } = useAuth();
+  const { register, login, isAuthenticated, isLoading, isAdmin } = useAuth();
   const navigate = useNavigate();
-  console.log("loading: ",isLoading)
-  console.log("Authenticated: ",isAuthenticated)
 
   React.useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      console.log("Authenticated: ",isAuthenticated)
-      navigate("/dashboard", { replace: true });
-      console.log("Authenticated: ",isAuthenticated)
-      
+      if (isAdmin()) {
+        navigate("/admin/participants", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
     }
-  }, [isAuthenticated, isLoading, navigate]);
+  }, [isAuthenticated, isLoading, isAdmin, navigate]);
 
   if (isLoading) return null;
 

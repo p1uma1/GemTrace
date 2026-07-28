@@ -55,32 +55,32 @@ export default function AdminParticipantDetailPage() {
 
         <h2 style={styles.sub}>Role Requests</h2>
         {!participant.roleRequests || participant.roleRequests.length === 0 ? (
-          <p style={{ color: "#64748b", marginBottom: 24 }}>None</p>
+          <p style={{ color: "var(--color-text-secondary, #666666)", marginBottom: 24 }}>None</p>
         ) : participant.roleRequests.map((r: any) => (
           <div key={r.id} style={styles.roleRow}>
-            <span style={{ color: "#c7d2fe" }}>{r.requestedRole}</span>
-            <span style={{ color: "#60a5fa", fontSize: 13 }}>{r.status}</span>
+            <span style={{ color: "var(--color-text-primary, #1A1A1A)", fontWeight: 500 }}>{r.requestedRole}</span>
+            <span style={{ color: "var(--color-text-secondary, #666666)", fontSize: 13, background: "#F5F5F2", padding: "2px 8px", borderRadius: 4 }}>{r.status}</span>
           </div>
         ))}
 
         <h2 style={{ ...styles.sub, marginTop: 24 }}>Uploaded Evidence Documents</h2>
         {!participant.evidenceDocuments || participant.evidenceDocuments.length === 0 ? (
-          <p style={{ color: "#64748b", marginBottom: 24 }}>No evidence documents uploaded.</p>
+          <p style={{ color: "var(--color-text-secondary, #666666)", marginBottom: 24 }}>No evidence documents uploaded.</p>
         ) : participant.evidenceDocuments.map((doc: any) => (
           <div key={doc.id} style={styles.roleRow}>
             <div>
-              <span style={{ color: "#c7d2fe", fontWeight: 600 }}>{doc.documentType}</span>
-              <span style={{ color: "#94a3b8", fontSize: 13, marginLeft: 8 }}>({doc.originalFileName})</span>
-              {doc.industryRole && <span style={{ color: "#818cf8", fontSize: 12, marginLeft: 8 }}>[{doc.industryRole}]</span>}
+              <span style={{ color: "var(--color-text-primary, #1A1A1A)", fontWeight: 600 }}>{doc.documentType}</span>
+              <span style={{ color: "var(--color-text-secondary, #666666)", fontSize: 13, marginLeft: 8 }}>({doc.originalFileName})</span>
+              {doc.industryRole && <span style={{ color: "var(--color-text-secondary, #666666)", fontSize: 12, marginLeft: 8 }}>[{doc.industryRole}]</span>}
             </div>
-            <span style={{ color: doc.verificationStatus === "VERIFIED" ? "#34d399" : "#f97316", fontSize: 13 }}>
+            <span style={{ color: doc.verificationStatus === "VERIFIED" ? "var(--color-success, #16A34A)" : "var(--color-warning, #D97706)", fontSize: 13, fontWeight: 500 }}>
               {doc.verificationStatus || "UNVERIFIED"}
             </span>
           </div>
         ))}
 
         <div style={styles.commentBox}>
-          <label style={{ color: "#94a3b8", fontSize: 13, display: "block", marginBottom: 8 }}>
+          <label style={{ color: "var(--color-text-secondary, #666666)", fontSize: 13, display: "block", marginBottom: 8, fontWeight: 500 }}>
             Comment (optional)
           </label>
           <textarea
@@ -94,10 +94,10 @@ export default function AdminParticipantDetailPage() {
         </div>
 
         <div style={styles.actions}>
-          <ActionBtn id="approve-btn" label="✅ Approve" color="#34d399" onClick={() => act("approve")} disabled={acting} />
-          <ActionBtn id="info-btn" label="📋 Request Info" color="#f97316" onClick={() => act("request-information")} disabled={acting} />
-          <ActionBtn id="reject-btn" label="❌ Reject" color="#f87171" onClick={() => act("reject")} disabled={acting} />
-          <ActionBtn id="suspend-btn" label="⏸ Suspend" color="#fb923c" onClick={() => act("suspend")} disabled={acting} />
+          <ActionBtn id="approve-btn" label="✅ Approve" color="#16A34A" onClick={() => act("approve")} disabled={acting} />
+          <ActionBtn id="info-btn" label="📋 Request Info" color="#D97706" onClick={() => act("request-information")} disabled={acting} />
+          <ActionBtn id="reject-btn" label="❌ Reject" color="#DC2626" onClick={() => act("reject")} disabled={acting} />
+          <ActionBtn id="suspend-btn" label="⏸ Suspend" color="#666666" onClick={() => act("suspend")} disabled={acting} />
         </div>
       </div>
     </div>
@@ -106,9 +106,9 @@ export default function AdminParticipantDetailPage() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-      <span style={{ color: "#64748b", fontSize: 14 }}>{label}</span>
-      <span style={{ color: "#e2e8f0", fontSize: 14 }}>{value}</span>
+    <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: "1px solid #E5E5E5" }}>
+      <span style={{ color: "var(--color-text-secondary, #666666)", fontSize: 14 }}>{label}</span>
+      <span style={{ color: "var(--color-text-primary, #1A1A1A)", fontSize: 14, fontWeight: 500 }}>{value}</span>
     </div>
   );
 }
@@ -116,8 +116,8 @@ function Row({ label, value }: { label: string; value: string }) {
 function ActionBtn({ label, color, onClick, disabled, id }: { id: string; label: string; color: string; onClick: () => void; disabled: boolean }) {
   return (
     <button id={id} onClick={onClick} disabled={disabled} style={{
-      background: `${color}18`, border: `1px solid ${color}66`, color,
-      borderRadius: 8, padding: "10px 24px", cursor: "pointer", fontWeight: 600, fontSize: 14,
+      background: "#FFFFFF", border: `1px solid ${color}`, color,
+      borderRadius: 6, padding: "10px 20px", cursor: "pointer", fontWeight: 600, fontSize: 14,
     }}>
       {label}
     </button>
@@ -125,14 +125,14 @@ function ActionBtn({ label, color, onClick, disabled, id }: { id: string; label:
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  page: { minHeight: "100vh", background: "#0f172a" },
+  page: { minHeight: "100vh", background: "var(--color-bg, #FAFAF8)" },
   content: { maxWidth: 700, margin: "0 auto", padding: "40px 24px" },
-  back: { background: "none", border: "none", color: "#64748b", cursor: "pointer", fontSize: 14, marginBottom: 24, padding: 0 },
-  heading: { color: "#e2e8f0", fontSize: 24, marginBottom: 24 },
-  card: { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, padding: "8px 24px", marginBottom: 32 },
-  sub: { color: "#94a3b8", fontSize: 15, marginBottom: 16 },
-  roleRow: { display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" },
+  back: { background: "none", border: "none", color: "var(--color-text-secondary, #666666)", cursor: "pointer", fontSize: 14, marginBottom: 24, padding: 0, fontWeight: 500 },
+  heading: { color: "var(--color-text-primary, #1A1A1A)", fontSize: 24, marginBottom: 24, fontFamily: "var(--font-serif, serif)" },
+  card: { background: "var(--color-surface, #FFFFFF)", border: "1px solid var(--color-border, #E5E5E5)", borderRadius: 8, padding: "8px 24px", marginBottom: 32 },
+  sub: { color: "var(--color-text-primary, #1A1A1A)", fontSize: 16, marginBottom: 16, fontWeight: 600 },
+  roleRow: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", background: "var(--color-surface, #FFFFFF)", border: "1px solid #E5E5E5", borderRadius: 6, marginBottom: 8 },
   commentBox: { margin: "32px 0" },
-  textarea: { width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, color: "#e2e8f0", padding: 12, fontSize: 14, resize: "vertical", boxSizing: "border-box" },
+  textarea: { width: "100%", background: "var(--color-surface, #FFFFFF)", border: "1px solid var(--color-border-input, #D4D4D4)", borderRadius: 6, color: "var(--color-text-primary, #1A1A1A)", padding: 12, fontSize: 14, resize: "vertical", boxSizing: "border-box" },
   actions: { display: "flex", gap: 12, flexWrap: "wrap" },
 };

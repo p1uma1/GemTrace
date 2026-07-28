@@ -31,10 +31,11 @@ export function ProtectedRoute({ children, requireAdmin: adminOnly = false }: Pr
   const isStatusRoute = path === "/application-status";
 
   const isIncomplete = !participantStatus || participantStatus === "NOT_FOUND" || participantStatus === "PROFILE_INCOMPLETE";
-  const isPendingReview = participantStatus === "REVIEW_PENDING" || participantStatus === "MORE_INFORMATION_REQUIRED";
+  const isNeedsInfo = participantStatus === "MORE_INFORMATION_REQUIRED";
+  const isPendingReview = participantStatus === "REVIEW_PENDING";
   const isApproved = participantStatus === "APPROVED";
 
-  // 1. If participant profile is not completed yet:
+  // 1. If participant profile is incomplete:
   if (isIncomplete) {
     if (!isOnboardingRoute) {
       return <Navigate to="/onboarding/profile" replace />;
@@ -42,7 +43,15 @@ export function ProtectedRoute({ children, requireAdmin: adminOnly = false }: Pr
     return <>{children}</>;
   }
 
-  // 2. If application is under review or requires more info:
+  // 2. If application requires more information:
+  if (isNeedsInfo) {
+    if (!isOnboardingRoute && !isStatusRoute) {
+      return <Navigate to="/application-status" replace />;
+    }
+    return <>{children}</>;
+  }
+
+  // 3. If application is under review:
   if (isPendingReview) {
     if (!isStatusRoute) {
       return <Navigate to="/application-status" replace />;

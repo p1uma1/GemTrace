@@ -53,8 +53,8 @@ export default function DashboardPage() {
           <h2 style={styles.sectionTitle}>Role Requests</h2>
           {roleRequests.map((r) => (
             <div key={r.id} style={styles.roleRow}>
-              <span style={{ color: "#c7d2fe" }}>{r.requestedRole}</span>
-              <span style={{ color: r.status === "APPROVED" ? "#34d399" : r.status === "REJECTED" ? "#f87171" : "#60a5fa", fontSize: 13 }}>
+              <span style={{ color: "var(--color-text-primary, #1A1A1A)", fontWeight: 500 }}>{r.requestedRole}</span>
+              <span style={{ color: r.status === "APPROVED" ? "var(--color-success, #16A34A)" : r.status === "REJECTED" ? "var(--color-error, #DC2626)" : "var(--color-warning, #D97706)", fontSize: 13, fontWeight: 500 }}>
                 {r.status}
               </span>
             </div>
@@ -63,7 +63,7 @@ export default function DashboardPage() {
 
         <div style={styles.blockchainSection}>
           <h2 style={styles.sectionTitle}>Blockchain Wallets</h2>
-          <p style={{ color: "#475569", fontSize: 14 }}>
+          <p style={{ color: "var(--color-text-secondary, #666666)", fontSize: 14 }}>
             🔗 Ethereum, Cardano, and Aptos wallet connections will be available in a future phase.
           </p>
         </div>
@@ -77,43 +77,43 @@ function InfoCard({ title, value, icon }: { title: string; value: string; icon: 
     <div style={styles.card}>
       <span style={{ fontSize: 24 }}>{icon}</span>
       <div>
-        <div style={{ color: "#64748b", fontSize: 12, marginBottom: 4 }}>{title}</div>
-        <div style={{ color: "#e2e8f0", fontWeight: 600 }}>{value}</div>
+        <div style={{ color: "var(--color-text-secondary, #666666)", fontSize: 12, marginBottom: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>{title}</div>
+        <div style={{ color: "var(--color-text-primary, #1A1A1A)", fontWeight: 600, fontSize: 15 }}>{value}</div>
       </div>
     </div>
   );
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  page: { minHeight: "100vh", background: "#0f172a" },
+  page: { minHeight: "100vh", background: "var(--color-bg, #FAFAF8)" },
   nav: {
     display: "flex", justifyContent: "space-between", alignItems: "center",
-    padding: "16px 32px", borderBottom: "1px solid rgba(255,255,255,0.08)",
+    padding: "16px 32px", background: "var(--color-surface, #FFFFFF)", borderBottom: "1px solid var(--color-border, #E5E5E5)",
   },
-  logo: { color: "#e2e8f0", fontSize: 20, fontWeight: 700 },
+  logo: { color: "var(--color-text-primary, #1A1A1A)", fontSize: 20, fontWeight: 700, fontFamily: "var(--font-serif, serif)" },
   logoutBtn: {
-    background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.12)",
-    color: "#94a3b8", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontSize: 14,
+    background: "#F5F5F2", border: "1px solid #D4D4D4",
+    color: "var(--color-text-primary, #1A1A1A)", borderRadius: 6, padding: "8px 16px", cursor: "pointer", fontSize: 14, fontWeight: 500,
   },
   content: { maxWidth: 900, margin: "0 auto", padding: "40px 24px" },
-  heading: { color: "#e2e8f0", fontSize: 28, marginBottom: 32 },
+  heading: { color: "var(--color-text-primary, #1A1A1A)", fontSize: 28, marginBottom: 32, fontFamily: "var(--font-serif, serif)" },
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginBottom: 40 },
   card: {
-    background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-    borderRadius: 12, padding: "20px 24px", display: "flex", alignItems: "center", gap: 16,
+    background: "var(--color-surface, #FFFFFF)", border: "1px solid var(--color-border, #E5E5E5)",
+    borderRadius: 8, padding: "20px 24px", display: "flex", alignItems: "center", gap: 16,
   },
   section: { marginBottom: 40 },
-  sectionTitle: { color: "#94a3b8", fontSize: 15, fontWeight: 600, marginBottom: 16, textTransform: "uppercase", letterSpacing: 1 },
+  sectionTitle: { color: "var(--color-text-primary, #1A1A1A)", fontSize: 14, fontWeight: 600, marginBottom: 16, textTransform: "uppercase", letterSpacing: 1 },
   roleBadge: {
-    background: "rgba(99,102,241,0.15)", border: "1px solid rgba(99,102,241,0.4)",
-    color: "#818cf8", borderRadius: 20, padding: "4px 14px", fontSize: 13, fontWeight: 600,
+    background: "#F5F5F2", border: "1px solid #D4D4D4",
+    color: "var(--color-text-primary, #1A1A1A)", borderRadius: 20, padding: "4px 14px", fontSize: 13, fontWeight: 600,
   },
   roleRow: {
-    display: "flex", justifyContent: "space-between",
-    padding: "12px 0", borderBottom: "1px solid rgba(255,255,255,0.05)",
+    display: "flex", justifyContent: "space-between", alignItems: "center",
+    padding: "12px 16px", background: "var(--color-surface, #FFFFFF)", border: "1px solid #E5E5E5", borderRadius: 6, marginBottom: 8,
   },
   blockchainSection: {
-    background: "rgba(255,255,255,0.02)", border: "1px dashed rgba(255,255,255,0.1)",
-    borderRadius: 12, padding: "24px 28px",
+    background: "var(--color-surface, #FFFFFF)", border: "1px dashed var(--color-border-input, #D4D4D4)",
+    borderRadius: 8, padding: "24px 28px",
   },
 };

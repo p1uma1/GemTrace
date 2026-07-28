@@ -75,8 +75,8 @@ export default function AdminRoleRequestsPage() {
 function Btn({ label, color, onClick, id }: { id: string; label: string; color: string; onClick: () => void }) {
   return (
     <button id={id} onClick={onClick} style={{
-      background: `${color}18`, border: `1px solid ${color}66`, color,
-      borderRadius: 6, padding: "6px 14px", cursor: "pointer", fontWeight: 600, fontSize: 12,
+      background: "#FFFFFF", border: `1px solid ${color}`, color,
+      borderRadius: 4, padding: "6px 14px", cursor: "pointer", fontWeight: 600, fontSize: 12,
     }}>
       {label}
     </button>
@@ -84,16 +84,16 @@ function Btn({ label, color, onClick, id }: { id: string; label: string; color: 
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  page: { minHeight: "100vh", background: "#0f172a" },
+  page: { minHeight: "100vh", background: "var(--color-bg, #FAFAF8)" },
   nav: {
     display: "flex", justifyContent: "space-between", alignItems: "center",
-    padding: "16px 32px", borderBottom: "1px solid rgba(255,255,255,0.08)",
+    padding: "16px 32px", background: "var(--color-surface, #FFFFFF)", borderBottom: "1px solid var(--color-border, #E5E5E5)",
   },
-  logo: { color: "#e2e8f0", fontSize: 20, fontWeight: 700 },
-  navLink: { color: "#94a3b8", textDecoration: "none", fontSize: 14 },
+  logo: { color: "var(--color-text-primary, #1A1A1A)", fontSize: 20, fontWeight: 700, fontFamily: "var(--font-serif, serif)" },
+  navLink: { color: "var(--color-text-secondary, #666666)", textDecoration: "none", fontSize: 14, fontWeight: 500 },
   content: { maxWidth: 1100, margin: "0 auto", padding: "40px 24px" },
-  heading: { color: "#e2e8f0", fontSize: 24, marginBottom: 28 },
-  table: { width: "100%", borderCollapse: "collapse" },
-  th: { color: "#64748b", fontSize: 12, textAlign: "left" as const, padding: "10px 16px", textTransform: "uppercase" as const, letterSpacing: 1, borderBottom: "1px solid rgba(255,255,255,0.08)" },
-  td: { color: "#e2e8f0", fontSize: 14, padding: "14px 16px", borderBottom: "1px solid rgba(255,255,255,0.05)" },
+  heading: { color: "var(--color-text-primary, #1A1A1A)", fontSize: 24, marginBottom: 28, fontFamily: "var(--font-serif, serif)" },
+  table: { width: "100%", borderCollapse: "collapse", background: "#FFFFFF", border: "1px solid #E5E5E5", borderRadius: 8, overflow: "hidden" },
+  th: { color: "var(--color-text-secondary, #666666)", fontSize: 12, textAlign: "left" as const, padding: "12px 16px", textTransform: "uppercase" as const, letterSpacing: 1, borderBottom: "1px solid #E5E5E5", background: "#F5F5F2" },
+  td: { color: "var(--color-text-primary, #1A1A1A)", fontSize: 14, padding: "14px 16px", borderBottom: "1px solid #E5E5E5" },
 };
