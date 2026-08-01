@@ -40,11 +40,11 @@ const approvedParticipant = {
 it("creates a role request with REQUESTED status", async () => {
   mockParticipantRepo.findOne.mockResolvedValue(approvedParticipant);
   mockRoleRequestRepo.findOne.mockResolvedValue(null); // no duplicate
-  const rr = { id: "rr-1", requestedRole: IndustryRole.LAB, status: RoleRequestStatus.REQUESTED };
+  const rr = { id: "rr-1", requestedRole: IndustryRole.GEM_LAB, status: RoleRequestStatus.REQUESTED };
   mockRoleRequestRepo.create.mockReturnValue(rr);
   mockRoleRequestRepo.save.mockResolvedValue(rr);
 
-  const result = await service.createRoleRequest("kc-1", { requestedRole: IndustryRole.LAB });
+  const result = await service.createRoleRequest("kc-1", { requestedRole: IndustryRole.GEM_LAB });
   expect(result.status).toBe(RoleRequestStatus.REQUESTED);
 });
 
@@ -82,11 +82,11 @@ it("admin approves a role request successfully", async () => {
 it("LAB role request remains REQUESTED after creation — user not yet authorized", async () => {
   mockParticipantRepo.findOne.mockResolvedValue(approvedParticipant);
   mockRoleRequestRepo.findOne.mockResolvedValue(null);
-  const rr = { id: "rr-2", requestedRole: IndustryRole.LAB, status: RoleRequestStatus.REQUESTED };
+  const rr = { id: "rr-2", requestedRole: IndustryRole.GEM_LAB, status: RoleRequestStatus.REQUESTED };
   mockRoleRequestRepo.create.mockReturnValue(rr);
   mockRoleRequestRepo.save.mockResolvedValue(rr);
 
-  const result = await service.createRoleRequest("kc-1", { requestedRole: IndustryRole.LAB });
+  const result = await service.createRoleRequest("kc-1", { requestedRole: IndustryRole.GEM_LAB });
   expect(result.status).toBe(RoleRequestStatus.REQUESTED);
   expect(result.status).not.toBe(RoleRequestStatus.APPROVED);
 });

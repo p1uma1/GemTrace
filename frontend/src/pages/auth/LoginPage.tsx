@@ -5,15 +5,18 @@ import PageLayout from "../../components/PageLayout";
 import { PrimaryButton } from "../../components/FormField";
 
 export default function LoginPage() {
-  const { login, isAuthenticated, isLoading } = useAuth();
+  const { login, isAuthenticated, isLoading, isAdmin } = useAuth();
   const navigate = useNavigate();
-  console.log("login page")
 
   React.useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      navigate("/stones", { replace: true });
+      if (isAdmin()) {
+        navigate("/admin/participants", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
     }
-  }, [isAuthenticated, isLoading, navigate]);
+  }, [isAuthenticated, isLoading, isAdmin, navigate]);
 
   if (isLoading) return <LoadingScreen />;
 

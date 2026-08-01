@@ -57,7 +57,7 @@ export default function Step1PersonalDetails() {
   const onSubmit = (data: FormData) => {
     setLoading(true);
     try {
-      localStorage.setItem("onboarding_step1", JSON.stringify(data));
+      localStorage.setItem("onboarding_step1", JSON.stringify({ ...data, email: user?.email }));
       navigate("/onboarding/organization");
     } catch {
       toast.error("Failed to save. Please try again.");

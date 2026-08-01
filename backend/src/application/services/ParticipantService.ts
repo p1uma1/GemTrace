@@ -1,9 +1,12 @@
+import { In } from "typeorm";
 import { AppDataSource } from "../../infrastructure/database/data-source";
 import { Participant } from "../../infrastructure/database/entities/Participant";
 import { ParticipantRoleRequest } from "../../infrastructure/database/entities/ParticipantRoleRequest";
-import { AccountStatus, AccountType, RoleRequestStatus } from "../../domain/enums";
+import { EvidenceDocument } from "../../infrastructure/database/entities/EvidenceDocument";
+import { AccountStatus, AccountType, IndustryRole, RoleRequestStatus } from "../../domain/enums";
 import { ConflictError, NotFoundError, ValidationError, ForbiddenError } from "../../domain/errors";
 import { RegisterProfileInput, UpdateProfileInput } from "../dtos";
+import { EmailService } from "./EmailService";
 
 const VALID_TRANSITIONS: Record<AccountStatus, AccountStatus[]> = {
   [AccountStatus.EMAIL_VERIFICATION_PENDING]: [AccountStatus.PROFILE_INCOMPLETE],
@@ -13,7 +16,11 @@ const VALID_TRANSITIONS: Record<AccountStatus, AccountStatus[]> = {
     AccountStatus.REJECTED,
     AccountStatus.MORE_INFORMATION_REQUIRED,
   ],
-  [AccountStatus.MORE_INFORMATION_REQUIRED]: [AccountStatus.REVIEW_PENDING],
+  [AccountStatus.MORE_INFORMATION_REQUIRED]: [
+    AccountStatus.APPROVED,
+    AccountStatus.REJECTED,
+    AccountStatus.REVIEW_PENDING,
+  ],
   [AccountStatus.APPROVED]: [AccountStatus.SUSPENDED, AccountStatus.REVOKED],
   [AccountStatus.REJECTED]: [],
   [AccountStatus.SUSPENDED]: [AccountStatus.APPROVED, AccountStatus.REVOKED],
@@ -29,35 +36,67 @@ export class ParticipantService {
   private roleRequestRepo = AppDataSource.getRepository(ParticipantRoleRequest);
 
   async registerProfile(keycloakUserId: string, data: RegisterProfileInput) {
-    const existing = await this.repo.findOne({ where: { keycloakUserId } });
-    if (existing) throw new ConflictError("Profile already exists for this user");
+    let participant = await this.repo.findOne({ where: { keycloakUserId } });
+
+    if (participant) {
+      const isEditable = [
+        AccountStatus.PROFILE_INCOMPLETE,
+        AccountStatus.MORE_INFORMATION_REQUIRED,
+      ].includes(participant.accountStatus);
+      if (!isEditable) {
+        throw new ConflictError("Profile already exists for this user");
+      }
+    }
 
     const emailExists = await this.repo.findOne({ where: { email: data.email } });
-    if (emailExists) throw new ConflictError("Email is already registered");
+    if (emailExists && (!participant || emailExists.id !== participant.id)) {
+      throw new ConflictError("Email is already registered");
+    }
 
-    const count = await this.repo.count();
-    const participant = this.repo.create({
-      keycloakUserId,
-      participantCode: generateParticipantCode(count + 1),
-      accountType: data.accountType || AccountType.INDIVIDUAL,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      email: data.email,
-      country: data.country,
-      phone: data.phone,
-      accountStatus: AccountStatus.PROFILE_INCOMPLETE,
-    });
+    if (participant) {
+      participant.accountType = data.accountType || participant.accountType || AccountType.INDIVIDUAL;
+      participant.firstName = data.firstName;
+      participant.lastName = data.lastName;
+      participant.email = data.email;
+      participant.country = data.country;
+      participant.phone = data.phone;
+    } else {
+      const count = await this.repo.count();
+      participant = this.repo.create({
+        keycloakUserId,
+        participantCode: generateParticipantCode(count + 1),
+        accountType: data.accountType || AccountType.INDIVIDUAL,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        country: data.country,
+        phone: data.phone,
+        accountStatus: AccountStatus.PROFILE_INCOMPLETE,
+      });
+    }
+
     await this.repo.save(participant);
 
-    // Role selection now happens later (Step 3 of onboarding) via the dedicated
-    // role-request endpoint — only create one here if the caller explicitly asked.
-    if (data.requestedRole) {
-      const roleRequest = this.roleRequestRepo.create({
-        participantId: participant.id,
-        requestedRole: data.requestedRole,
-        status: RoleRequestStatus.REQUESTED,
+    // Process requested roles (array sent in Step 3 of onboarding or single requestedRole)
+    const rolesToRequest: IndustryRole[] = [];
+    if (data.requestedRoles && data.requestedRoles.length > 0) {
+      rolesToRequest.push(...data.requestedRoles);
+    } else if (data.requestedRole) {
+      rolesToRequest.push(data.requestedRole);
+    }
+
+    for (const role of rolesToRequest) {
+      const existingRoleReq = await this.roleRequestRepo.findOne({
+        where: { participantId: participant.id, requestedRole: role },
       });
-      await this.roleRequestRepo.save(roleRequest);
+      if (!existingRoleReq) {
+        const roleRequest = this.roleRequestRepo.create({
+          participantId: participant.id,
+          requestedRole: role,
+          status: RoleRequestStatus.REQUESTED,
+        });
+        await this.roleRequestRepo.save(roleRequest);
+      }
     }
 
     return participant;
@@ -88,7 +127,7 @@ export class ParticipantService {
 
   async getPendingParticipants() {
     return this.repo.find({
-      where: { accountStatus: AccountStatus.REVIEW_PENDING },
+      where: { accountStatus: In([AccountStatus.REVIEW_PENDING, AccountStatus.MORE_INFORMATION_REQUIRED]) },
       relations: ["roleRequests"],
       order: { createdAt: "ASC" },
     });
@@ -100,32 +139,67 @@ export class ParticipantService {
       relations: ["roleRequests", "memberships"],
     });
     if (!p) throw new NotFoundError("Participant not found");
-    return p;
+    const evidenceDocuments = await AppDataSource.getRepository(EvidenceDocument).find({
+      where: { ownerId: id },
+      order: { uploadedAt: "DESC" },
+    });
+    return { ...p, evidenceDocuments };
   }
 
+  private emailService = new EmailService();
+
   async approveParticipant(participantId: string, adminKeycloakId: string, comment?: string) {
-    if (participantId === adminKeycloakId) {
+    const participant = await this.repo.findOne({ where: { id: participantId } });
+    if (!participant) throw new NotFoundError("Participant not found");
+    if (participant.id === adminKeycloakId || participant.keycloakUserId === adminKeycloakId) {
       throw new ForbiddenError("Cannot review your own application");
     }
-    const participant = await this.getParticipantById(participantId);
     this.transition(participant, AccountStatus.APPROVED);
-    return this.repo.save(participant);
+    const updated = await this.repo.save(participant);
+
+    await this.emailService.sendApplicationApprovedEmail(
+      participant.email,
+      `${participant.firstName} ${participant.lastName}`,
+      participant.participantCode,
+      comment
+    );
+
+    return updated;
   }
 
   async rejectParticipant(participantId: string, comment?: string) {
-    const participant = await this.getParticipantById(participantId);
+    const participant = await this.repo.findOne({ where: { id: participantId } });
+    if (!participant) throw new NotFoundError("Participant not found");
     this.transition(participant, AccountStatus.REJECTED);
-    return this.repo.save(participant);
+    const updated = await this.repo.save(participant);
+
+    await this.emailService.sendApplicationRejectedEmail(
+      participant.email,
+      `${participant.firstName} ${participant.lastName}`,
+      comment
+    );
+
+    return updated;
   }
 
   async requestMoreInformation(participantId: string, comment?: string) {
-    const participant = await this.getParticipantById(participantId);
+    const participant = await this.repo.findOne({ where: { id: participantId } });
+    if (!participant) throw new NotFoundError("Participant not found");
     this.transition(participant, AccountStatus.MORE_INFORMATION_REQUIRED);
-    return this.repo.save(participant);
+    const updated = await this.repo.save(participant);
+
+    await this.emailService.sendApplicationMoreInfoEmail(
+      participant.email,
+      `${participant.firstName} ${participant.lastName}`,
+      comment
+    );
+
+    return updated;
   }
 
   async suspendParticipant(participantId: string, comment?: string) {
-    const participant = await this.getParticipantById(participantId);
+    const participant = await this.repo.findOne({ where: { id: participantId } });
+    if (!participant) throw new NotFoundError("Participant not found");
     this.transition(participant, AccountStatus.SUSPENDED);
     return this.repo.save(participant);
   }

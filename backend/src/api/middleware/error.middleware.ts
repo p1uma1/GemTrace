@@ -8,9 +8,11 @@ export function errorHandler(
   res: Response,
   next: NextFunction
 ) {
-  if (err instanceof AppError) {
-    return res.status(err.statusCode).json({
-      error: { code: err.code || "ERROR", message: err.message },
+  if (err instanceof AppError || "statusCode" in err || (err as any).statusCode) {
+    const statusCode = (err as any).statusCode || 500;
+    const code = (err as any).code || "ERROR";
+    return res.status(statusCode).json({
+      error: { code, message: err.message },
     });
   }
 

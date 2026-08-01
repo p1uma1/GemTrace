@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { participantApi, roleRequestApi } from "../../api/endpoints";
+import { useAuth } from "../../auth/AuthContext";
 import PageLayout from "../../components/PageLayout";
 import { PrimaryButton, SecondaryButton } from "../../components/FormField";
 import { INDUSTRY_ROLES } from "../../components/RoleCard";
@@ -11,7 +13,7 @@ const STATUS_META: Record<string, { label: string; color: string; bg: string; de
   DRAFT:                      { label: "Draft",                      color: "#6B7280", bg: "#F9FAFB", description: "Your application is saved as a draft. Complete and submit when ready." },
   SUBMITTED:                  { label: "Submitted",                  color: "#2563EB", bg: "#EFF6FF", description: "Your application has been submitted and is awaiting assignment to a reviewer." },
   UNDER_REVIEW:               { label: "Under Review",               color: "#7C3AED", bg: "#F5F3FF", description: "Our compliance team is reviewing your application." },
-  MORE_INFORMATION_REQUIRED:  { label: "More Information Required",  color: "#D97706", bg: "#FFFBEB", description: "The reviewer has requested additional information. Please update your application." },
+  MORE_INFORMATION_REQUIRED:  { label: "More Information Required",  color: "#D97706", bg: "#FFFBEB", description: "The reviewer has requested additional information. Please update your profile or evidence and resubmit." },
   APPROVED:                   { label: "Approved",                   color: "#16A34A", bg: "#F0FDF4", description: "Congratulations! Your application has been approved." },
   PARTIALLY_APPROVED:         { label: "Partially Approved",         color: "#0891B2", bg: "#ECFEFF", description: "Some of your requested roles have been approved. See details below." },
   REJECTED:                   { label: "Rejected",                   color: "#DC2626", bg: "#FEF2F2", description: "Your application has been rejected. Please contact support for details." },
@@ -26,9 +28,11 @@ const ROLE_STATUS_META: Record<string, { label: string; color: string }> = {
 };
 
 export default function ApplicationStatusPage() {
+  const { fetchParticipant } = useAuth();
   const [profile, setProfile] = useState<any>(null);
   const [roleRequests, setRoleRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [resubmitting, setResubmitting] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -40,6 +44,22 @@ export default function ApplicationStatusPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const handleResubmit = async () => {
+    setResubmitting(true);
+    try {
+      await participantApi.submitForReview();
+      await fetchParticipant();
+      toast.success("Application resubmitted for review!");
+      const [p, rr] = await Promise.all([participantApi.getMe(), roleRequestApi.getMe()]);
+      setProfile(p.data);
+      setRoleRequests(rr.data);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || "Failed to resubmit. Please try again.");
+    } finally {
+      setResubmitting(false);
+    }
+  };
+
   if (loading) return <LoadingScreen />;
 
   const statusMeta = STATUS_META[profile?.accountStatus] ?? {
@@ -50,6 +70,7 @@ export default function ApplicationStatusPage() {
   };
 
   const isIncomplete = ["REGISTRATION_INCOMPLETE", "DRAFT", "EMAIL_VERIFICATION_PENDING"].includes(profile?.accountStatus);
+  const isMoreInfoRequired = profile?.accountStatus === "MORE_INFORMATION_REQUIRED";
 
   return (
     <PageLayout maxWidth="var(--container-md)">
@@ -73,6 +94,16 @@ export default function ApplicationStatusPage() {
           <PrimaryButton onClick={() => navigate("/onboarding/profile")} style={{ flexShrink: 0 }}>
             Continue Application
           </PrimaryButton>
+        )}
+        {isMoreInfoRequired && (
+          <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", flexShrink: 0 }}>
+            <SecondaryButton onClick={() => navigate("/onboarding/profile")}>
+              Update Details / Evidence
+            </SecondaryButton>
+            <PrimaryButton onClick={handleResubmit} disabled={resubmitting}>
+              {resubmitting ? "Resubmitting..." : "Resubmit for Review"}
+            </PrimaryButton>
+          </div>
         )}
       </div>
 

@@ -5,6 +5,7 @@ import OnboardingLayout from "./OnboardingLayout";
 import { PrimaryButton, SecondaryButton } from "../../components/FormField";
 import { INDUSTRY_ROLES } from "../../components/RoleCard";
 import { participantApi } from "../../api/endpoints";
+import { useAuth } from "../../auth/AuthContext";
 
 interface SectionProps {
   title: string;
@@ -75,6 +76,7 @@ const sectionStyles: Record<string, React.CSSProperties> = {
 
 export default function Step6Review() {
   const navigate = useNavigate();
+  const { user, fetchParticipant } = useAuth();
   const [submitting, setSubmitting] = useState(false);
 
   const step1 = JSON.parse(localStorage.getItem("onboarding_step1") || "{}");
@@ -88,7 +90,8 @@ export default function Step6Review() {
       const payload = {
         firstName:        step1.firstName,
         lastName:         step1.lastName,
-        email:            step1.email || "",
+        email:            step1.email || user?.email || "",
+        country:          step1.residenceCountry || step2.serviceCountry || "Sri Lanka",
         phone:            step1.phone,
         dateOfBirth:      step1.dateOfBirth,
         residenceCountry: step1.residenceCountry,
@@ -102,6 +105,7 @@ export default function Step6Review() {
 
       await participantApi.registerProfile(payload);
       await participantApi.submitForReview();
+      await fetchParticipant();
 
       // Clear localStorage draft
       ["onboarding_step1","onboarding_step2","onboarding_step3_roles","onboarding_step5"].forEach(k =>

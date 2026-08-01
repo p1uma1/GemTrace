@@ -16,6 +16,7 @@ router.post("/", authenticate, async (req: Request, res: Response, next: NextFun
 
 router.get("/", authenticate, async (req: Request, res: Response, next: NextFunction) => {
   try {
+    
     const gemstones = await service.getAllGemstones();
     res.json(gemstones);
   } catch (e) { next(e); }
