@@ -38,7 +38,7 @@ export class RoleRequestService {
 
   async getMyRoleRequests(keycloakUserId: string) {
     const participant = await this.participantRepo.findOne({ where: { keycloakUserId } });
-    if (!participant) throw new NotFoundError("Participant profile not found");
+    if (!participant) return [];
     return this.repo.find({ where: { participantId: participant.id }, order: { requestedAt: "DESC" } });
   }
 
