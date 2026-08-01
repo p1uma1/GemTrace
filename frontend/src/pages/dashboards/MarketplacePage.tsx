@@ -4,6 +4,7 @@ import { gemstoneApi } from "../../api/endpoints";
 import { useAuth } from "../../auth/AuthContext";
 import { ROLE_CONFIGS } from "./roleConfig";
 import { SectionHeader } from "./DashboardComponents";
+import { Gem, Store, ArrowLeft, Search, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 const FILTERS = ["All", "Ruby", "Sapphire", "Emerald", "Diamond", "Tanzanite"];
@@ -24,7 +25,6 @@ export default function MarketplacePage() {
       .finally(() => setLoading(false));
   }, []);
 
-  // Augment real stones with mock marketplace-style entries when empty
   const MOCK_STONES = [
     { id: "m1", gemType: "Ruby", origin: "Mogok, Myanmar", weight: 3.42, status: "CERTIFIED", certificationStatus: "CERTIFIED", createdAt: "2026-07-15T10:00:00Z", price: "$4,200" },
     { id: "m2", gemType: "Sapphire", origin: "Kashmir, India", weight: 7.1, status: "CERTIFIED", certificationStatus: "CERTIFIED", createdAt: "2026-07-18T09:00:00Z", price: "$9,800" },
@@ -64,10 +64,13 @@ export default function MarketplacePage() {
           zIndex: 100,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <button
             onClick={() => navigate("/dashboard/trader")}
             style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
               background: "none",
               border: "none",
               color: "#FFFFFF",
@@ -78,7 +81,8 @@ export default function MarketplacePage() {
               padding: 0,
             }}
           >
-            💎 GemTrace
+            <Gem size={20} color="#FFFFFF" />
+            GemTrace
           </button>
           <span
             style={{
@@ -97,6 +101,9 @@ export default function MarketplacePage() {
           <button
             onClick={() => navigate("/dashboard/trader")}
             style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
               padding: "8px 16px",
               background: "rgba(255,255,255,0.07)",
               border: "1px solid rgba(255,255,255,0.12)",
@@ -108,7 +115,7 @@ export default function MarketplacePage() {
               fontFamily: "var(--font-sans)",
             }}
           >
-            ← Back to Dashboard
+            <ArrowLeft size={14} /> Back to Dashboard
           </button>
           <span style={{ color: "rgba(255,255,255,0.35)", fontSize: 13, fontFamily: "var(--font-sans)" }}>
             {user?.email}
@@ -133,12 +140,15 @@ export default function MarketplacePage() {
             width: 240,
             height: 240,
             borderRadius: "50%",
-            background: "rgba(255,255,255,0.06)",
+            background: "rgba(255,255,255,0.04)",
           }}
         />
         <div style={{ position: "relative", zIndex: 1 }}>
           <div
             style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
               fontSize: 11,
               fontWeight: 700,
               color: "rgba(255,255,255,0.65)",
@@ -148,7 +158,7 @@ export default function MarketplacePage() {
               marginBottom: 10,
             }}
           >
-            🏪 Gem Store Marketplace
+            <Store size={14} /> Gem Store Marketplace
           </div>
           <h1
             style={{
@@ -177,24 +187,27 @@ export default function MarketplacePage() {
 
           {/* Search bar */}
           <div style={{ display: "flex", gap: 10, maxWidth: 560 }}>
-            <input
-              id="marketplace-search"
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by gem type, origin..."
-              style={{
-                flex: 1,
-                padding: "11px 16px",
-                borderRadius: 8,
-                border: "none",
-                fontSize: 14,
-                fontFamily: "var(--font-sans)",
-                background: "rgba(255,255,255,0.95)",
-                color: "#111827",
-                outline: "none",
-              }}
-            />
+            <div style={{ flex: 1, position: "relative", display: "flex", alignItems: "center" }}>
+              <Search size={16} color="#71717A" style={{ position: "absolute", left: 14 }} />
+              <input
+                id="marketplace-search"
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by gem type, origin..."
+                style={{
+                  width: "100%",
+                  padding: "11px 16px 11px 40px",
+                  borderRadius: 8,
+                  border: "none",
+                  fontSize: 14,
+                  fontFamily: "var(--font-sans)",
+                  background: "rgba(255,255,255,0.95)",
+                  color: "#111827",
+                  outline: "none",
+                }}
+              />
+            </div>
             <button
               style={{
                 padding: "11px 20px",
@@ -231,8 +244,8 @@ export default function MarketplacePage() {
               onClick={() => setActiveFilter(f)}
               style={{
                 padding: "7px 16px",
-                background: activeFilter === f ? CFG.color : "#FFFFFF",
-                border: `1px solid ${activeFilter === f ? CFG.color : "#EBEBEB"}`,
+                background: activeFilter === f ? "#18181B" : "#FFFFFF",
+                border: `1px solid ${activeFilter === f ? "#18181B" : "#EBEBEB"}`,
                 borderRadius: 20,
                 color: activeFilter === f ? "#FFFFFF" : "#374151",
                 fontSize: 13,
@@ -267,7 +280,7 @@ export default function MarketplacePage() {
               border: "1px solid #EBEBEB",
             }}
           >
-            <div style={{ fontSize: 40, marginBottom: 12 }}>🔍</div>
+            <Search size={36} color="#A1A1AA" style={{ marginBottom: 12 }} />
             <div style={{ fontSize: 15, fontWeight: 600, color: "#374151", fontFamily: "var(--font-sans)" }}>
               No stones match your search
             </div>
@@ -300,28 +313,32 @@ export default function MarketplacePage() {
                     : navigate(`/stones/${stone.id}`)
                 }
               >
-                {/* Stone image placeholder */}
+                {/* Stone thumbnail */}
                 <div
                   style={{
                     height: 140,
-                    background: CFG.gradient,
+                    background: "linear-gradient(135deg, #09090B 0%, #18181B 50%, #27272A 100%)",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: 56,
+                    color: "#FFFFFF",
                     position: "relative",
                     overflow: "hidden",
                   }}
                 >
-                  💎
+                  <Gem size={48} color="#FFFFFF" opacity={0.9} />
                   {/* Provenance badge */}
                   <div
                     style={{
                       position: "absolute",
                       top: 10,
                       right: 10,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 4,
                       padding: "4px 10px",
-                      background: "rgba(0,0,0,0.5)",
+                      background: "rgba(0,0,0,0.6)",
+                      border: "1px solid rgba(255,255,255,0.2)",
                       borderRadius: 20,
                       fontSize: 11,
                       fontWeight: 700,
@@ -329,7 +346,7 @@ export default function MarketplacePage() {
                       fontFamily: "var(--font-sans)",
                     }}
                   >
-                    ✓ Provenance Verified
+                    <CheckCircle2 size={12} /> Provenance Verified
                   </div>
                 </div>
 
@@ -369,7 +386,7 @@ export default function MarketplacePage() {
                         style={{
                           fontSize: 15,
                           fontWeight: 700,
-                          color: CFG.color,
+                          color: "#18181B",
                           fontFamily: "var(--font-sans)",
                         }}
                       >
@@ -399,8 +416,8 @@ export default function MarketplacePage() {
                     <span
                       style={{
                         padding: "2px 8px",
-                        background: "#ECFDF5",
-                        color: "#065F46",
+                        background: "#18181B",
+                        color: "#FFFFFF",
                         borderRadius: 20,
                         fontSize: 11,
                         fontWeight: 700,
@@ -419,7 +436,7 @@ export default function MarketplacePage() {
                     style={{
                       width: "100%",
                       padding: "9px 0",
-                      background: CFG.color,
+                      background: "#18181B",
                       border: "none",
                       borderRadius: 7,
                       color: "#FFFFFF",

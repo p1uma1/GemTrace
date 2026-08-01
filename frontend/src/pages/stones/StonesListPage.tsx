@@ -5,6 +5,7 @@ import PageLayout from "../../components/PageLayout";
 import { PrimaryButton } from "../../components/FormField";
 import { gemstoneApi } from "../../api/endpoints";
 import { clearStoneDraft } from "../../lib/stoneWizardDraft";
+import { Gem } from "lucide-react";
 
 interface Gemstone {
   id: string;
@@ -54,7 +55,7 @@ export default function StonesListPage() {
         <p style={styles.muted}>Loading your stones…</p>
       ) : !stones || stones.length === 0 ? (
         <div style={styles.emptyState}>
-          <div style={styles.emptyIcon}>◈</div>
+          <div style={styles.emptyIcon}><Gem size={40} color="#71717A" /></div>
           <p style={styles.emptyTitle}>No stones yet</p>
           <p style={styles.muted}>Add your first gemstone to start building its record.</p>
         </div>
@@ -67,7 +68,7 @@ export default function StonesListPage() {
               onClick={() => navigate(`/stones/${stone.id}`)}
             >
               <div style={styles.cardThumb}>
-                <span style={styles.cardThumbIcon}>💎</span>
+                <Gem size={40} color="#18181B" />
               </div>
               <div style={styles.cardBody}>
                 <p style={styles.cardTitle}>

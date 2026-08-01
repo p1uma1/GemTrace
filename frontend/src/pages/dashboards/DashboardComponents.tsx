@@ -1,23 +1,45 @@
 import React from "react";
 import toast from "react-hot-toast";
+import {
+  Gem,
+  Pickaxe,
+  Scissors,
+  FlaskConical,
+  Microscope,
+  Handshake,
+  Sparkles,
+  Store,
+  Clock,
+  LucideIcon,
+} from "lucide-react";
+
+/** Safe helper to render Lucide component, forwardRef object, or JSX element */
+function renderLucideIcon(Icon: LucideIcon | React.ReactNode, size: number) {
+  if (!Icon) return null;
+  if (React.isValidElement(Icon)) return Icon;
+  if (typeof Icon === "function" || (typeof Icon === "object" && Icon !== null && "render" in (Icon as any))) {
+    const Component = Icon as React.ComponentType<{ size?: number }>;
+    return <Component size={size} />;
+  }
+  return null;
+}
 
 // ── Stat Card ──────────────────────────────────────────────────────────────
 interface StatCardProps {
   label: string;
   value: string | number;
-  icon: string;
-  color: string;
-  colorHex: string;
+  icon: LucideIcon | React.ReactNode;
+  color?: string;
+  colorHex?: string;
   trend?: string;
 }
 
-export function StatCard({ label, value, icon, color, colorHex, trend }: StatCardProps) {
-  const rgb = hexToRgb(colorHex);
+export function StatCard({ label, value, icon: Icon, trend }: StatCardProps) {
   return (
     <div
       style={{
         background: "#FFFFFF",
-        border: "1px solid #EBEBEB",
+        border: "1px solid #E4E4E7",
         borderRadius: 12,
         padding: "20px 22px",
         display: "flex",
@@ -25,7 +47,7 @@ export function StatCard({ label, value, icon, color, colorHex, trend }: StatCar
         gap: 10,
         position: "relative",
         overflow: "hidden",
-        transition: "box-shadow 200ms ease",
+        boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
       }}
     >
       <div
@@ -35,7 +57,7 @@ export function StatCard({ label, value, icon, color, colorHex, trend }: StatCar
           left: 0,
           right: 0,
           height: 3,
-          background: color,
+          background: "#18181B",
           borderRadius: "12px 12px 0 0",
         }}
       />
@@ -44,7 +66,7 @@ export function StatCard({ label, value, icon, color, colorHex, trend }: StatCar
           style={{
             fontSize: 11,
             fontWeight: 600,
-            color: "#6B7280",
+            color: "#71717A",
             textTransform: "uppercase",
             letterSpacing: "0.08em",
             fontFamily: "var(--font-sans)",
@@ -57,21 +79,22 @@ export function StatCard({ label, value, icon, color, colorHex, trend }: StatCar
             width: 34,
             height: 34,
             borderRadius: 8,
-            background: `rgba(${rgb}, 0.1)`,
+            background: "#F4F4F5",
+            border: "1px solid #E4E4E7",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: 17,
+            color: "#18181B",
           }}
         >
-          {icon}
+          {renderLucideIcon(Icon, 16)}
         </div>
       </div>
       <div
         style={{
           fontSize: 28,
           fontWeight: 700,
-          color: "#111827",
+          color: "#09090B",
           fontFamily: "var(--font-serif)",
           letterSpacing: "-0.02em",
           lineHeight: 1,
@@ -83,7 +106,7 @@ export function StatCard({ label, value, icon, color, colorHex, trend }: StatCar
         <div
           style={{
             fontSize: 12,
-            color: "#9CA3AF",
+            color: "#71717A",
             fontFamily: "var(--font-sans)",
           }}
         >
@@ -97,8 +120,8 @@ export function StatCard({ label, value, icon, color, colorHex, trend }: StatCar
 // ── Primary Action Button ──────────────────────────────────────────────────
 interface ActionButtonProps {
   label: string;
-  icon?: string;
-  color: string;
+  icon?: LucideIcon | React.ReactNode;
+  color?: string;
   onClick?: () => void;
   disabled?: boolean;
   size?: "sm" | "md" | "lg";
@@ -107,8 +130,7 @@ interface ActionButtonProps {
 
 export function ActionButton({
   label,
-  icon,
-  color,
+  icon: Icon,
   onClick,
   disabled = false,
   size = "md",
@@ -116,29 +138,34 @@ export function ActionButton({
 }: ActionButtonProps) {
   const pad = size === "lg" ? "14px 28px" : size === "sm" ? "7px 14px" : "11px 22px";
   const fs = size === "lg" ? 15 : size === "sm" ? 12 : 13.5;
+  const iconSize = size === "lg" ? 18 : size === "sm" ? 13 : 15;
 
   return (
     <button
       id={id}
-      onClick={disabled ? () => toast("Coming soon!", { icon: "🚧" }) : onClick}
+      onClick={disabled ? () => toast("Feature coming soon!", { icon: "🚧" }) : onClick}
       style={{
         display: "inline-flex",
         alignItems: "center",
         gap: 8,
         padding: pad,
-        background: disabled ? "#E5E7EB" : color,
-        border: "none",
+        background: disabled ? "#E4E4E7" : "#18181B",
+        border: "1px solid #18181B",
         borderRadius: 8,
-        color: disabled ? "#9CA3AF" : "#FFFFFF",
+        color: disabled ? "#A1A1AA" : "#FFFFFF",
         fontSize: fs,
         fontWeight: 600,
-        cursor: "pointer",
+        cursor: disabled ? "not-allowed" : "pointer",
         fontFamily: "var(--font-sans)",
-        transition: "opacity 150ms ease, transform 150ms ease",
-        boxShadow: disabled ? "none" : `0 2px 8px rgba(0,0,0,0.2)`,
+        transition: "all 150ms ease",
+        boxShadow: disabled ? "none" : "0 2px 6px rgba(0,0,0,0.15)",
       }}
     >
-      {icon && <span style={{ fontSize: fs + 2 }}>{icon}</span>}
+      {Icon && (
+        <span style={{ display: "inline-flex", alignItems: "center" }}>
+          {renderLucideIcon(Icon, iconSize)}
+        </span>
+      )}
       {label}
     </button>
   );
@@ -166,7 +193,7 @@ export function SectionHeader({ title, subtitle, action }: SectionHeaderProps) {
           style={{
             fontSize: 15,
             fontWeight: 700,
-            color: "#111827",
+            color: "#09090B",
             fontFamily: "var(--font-sans)",
             margin: 0,
           }}
@@ -174,7 +201,7 @@ export function SectionHeader({ title, subtitle, action }: SectionHeaderProps) {
           {title}
         </h2>
         {subtitle && (
-          <p style={{ fontSize: 13, color: "#6B7280", margin: "3px 0 0", fontFamily: "var(--font-sans)" }}>
+          <p style={{ fontSize: 13, color: "#71717A", margin: "3px 0 0", fontFamily: "var(--font-sans)" }}>
             {subtitle}
           </p>
         )}
@@ -186,13 +213,13 @@ export function SectionHeader({ title, subtitle, action }: SectionHeaderProps) {
 
 // ── Empty State ────────────────────────────────────────────────────────────
 interface EmptyStateProps {
-  icon: string;
+  icon: LucideIcon | React.ReactNode;
   title: string;
   description: string;
   action?: React.ReactNode;
 }
 
-export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
   return (
     <div
       style={{
@@ -200,15 +227,30 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
         padding: "48px 24px",
         background: "#FFFFFF",
         borderRadius: 12,
-        border: "1px solid #EBEBEB",
+        border: "1px solid #E4E4E7",
       }}
     >
-      <div style={{ fontSize: 40, marginBottom: 14 }}>{icon}</div>
+      <div
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: 12,
+          background: "#F4F4F5",
+          border: "1px solid #E4E4E7",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          margin: "0 auto 16px",
+          color: "#71717A",
+        }}
+      >
+        {renderLucideIcon(Icon, 28)}
+      </div>
       <h3
         style={{
           fontSize: 15,
           fontWeight: 600,
-          color: "#374151",
+          color: "#18181B",
           margin: "0 0 8px",
           fontFamily: "var(--font-sans)",
         }}
@@ -218,7 +260,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
       <p
         style={{
           fontSize: 13,
-          color: "#6B7280",
+          color: "#71717A",
           margin: "0 0 20px",
           fontFamily: "var(--font-sans)",
           maxWidth: 320,
@@ -233,26 +275,26 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
   );
 }
 
-// ── Coming Soon Banner ─────────────────────────────────────────────────────
+// ── Coming Soon Badge ─────────────────────────────────────────────────────
 export function ComingSoonBadge() {
   return (
     <span
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: 4,
-        padding: "3px 8px",
-        background: "#FEF3C7",
-        border: "1px solid #FDE68A",
+        gap: 5,
+        padding: "3px 9px",
+        background: "#F4F4F5",
+        border: "1px solid #E4E4E7",
         borderRadius: 20,
         fontSize: 11,
         fontWeight: 600,
-        color: "#92400E",
+        color: "#52525B",
         fontFamily: "var(--font-sans)",
         letterSpacing: "0.04em",
       }}
     >
-      🚧 Coming Soon
+      <Clock size={12} /> Coming Soon
     </span>
   );
 }
@@ -272,16 +314,16 @@ interface StoneRowProps {
   onClick?: () => void;
 }
 
-export function StoneRow({ stone, accentColor: _accentColor, onClick }: StoneRowProps) {
-  const statusColors: Record<string, { bg: string; text: string }> = {
-    PENDING:    { bg: "#FFFBEB", text: "#B45309" },
-    CERTIFIED:  { bg: "#ECFDF5", text: "#065F46" },
-    REGISTERED: { bg: "#EFF6FF", text: "#1E40AF" },
-    REJECTED:   { bg: "#FEF2F2", text: "#991B1B" },
-    ACTIVE:     { bg: "#F0FDF4", text: "#166534" },
+export function StoneRow({ stone, onClick }: StoneRowProps) {
+  const statusColors: Record<string, { bg: string; text: string; border: string }> = {
+    PENDING:    { bg: "#F4F4F5", text: "#52525B", border: "#E4E4E7" },
+    CERTIFIED:  { bg: "#18181B", text: "#FFFFFF", border: "#18181B" },
+    REGISTERED: { bg: "#F4F4F5", text: "#18181B", border: "#D4D4D8" },
+    REJECTED:   { bg: "#F4F4F5", text: "#71717A", border: "#E4E4E7" },
+    ACTIVE:     { bg: "#18181B", text: "#FFFFFF", border: "#18181B" },
   };
   const statusKey = (stone.status || stone.certificationStatus || "REGISTERED").toUpperCase();
-  const sc = statusColors[statusKey] ?? { bg: "#F3F4F6", text: "#374151" };
+  const sc = statusColors[statusKey] ?? { bg: "#F4F4F5", text: "#27272A", border: "#E4E4E7" };
 
   return (
     <div
@@ -292,7 +334,7 @@ export function StoneRow({ stone, accentColor: _accentColor, onClick }: StoneRow
         gap: 14,
         padding: "13px 16px",
         background: "#FFFFFF",
-        border: "1px solid #EBEBEB",
+        border: "1px solid #E4E4E7",
         borderRadius: 8,
         cursor: onClick ? "pointer" : "default",
         transition: "box-shadow 150ms ease",
@@ -304,29 +346,30 @@ export function StoneRow({ stone, accentColor: _accentColor, onClick }: StoneRow
           width: 38,
           height: 38,
           borderRadius: 8,
-          background: "#F8F8F6",
+          background: "#F4F4F5",
+          border: "1px solid #E4E4E7",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: 20,
+          color: "#18181B",
           flexShrink: 0,
         }}
       >
-        💎
+        <Gem size={18} />
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
             fontSize: 14,
             fontWeight: 600,
-            color: "#111827",
+            color: "#09090B",
             fontFamily: "var(--font-sans)",
             marginBottom: 2,
           }}
         >
           {stone.gemType ?? "Gemstone"} — {stone.origin ?? "Unknown Origin"}
         </div>
-        <div style={{ fontSize: 12, color: "#6B7280", fontFamily: "var(--font-sans)" }}>
+        <div style={{ fontSize: 12, color: "#71717A", fontFamily: "var(--font-sans)" }}>
           {stone.weight ? `${stone.weight} ct` : "—"} ·{" "}
           {stone.createdAt ? new Date(stone.createdAt).toLocaleDateString() : "—"}
         </div>
@@ -336,6 +379,7 @@ export function StoneRow({ stone, accentColor: _accentColor, onClick }: StoneRow
           padding: "4px 10px",
           background: sc.bg,
           color: sc.text,
+          border: `1px solid ${sc.border}`,
           borderRadius: 20,
           fontSize: 11,
           fontWeight: 700,
@@ -351,13 +395,11 @@ export function StoneRow({ stone, accentColor: _accentColor, onClick }: StoneRow
   );
 }
 
-// ── Supply Chain Timeline ──────────────────────────────────────────────────
+// ── Supply Chain Timeline (Monochrome Lucide Icons) ─────────────────────────
 interface TimelineStep {
   role: string;
-  icon: string;
+  icon: LucideIcon;
   label: string;
-  active: boolean;
-  color: string;
 }
 
 interface ProvenanceTimelineProps {
@@ -365,13 +407,13 @@ interface ProvenanceTimelineProps {
 }
 
 const SUPPLY_CHAIN_STEPS: TimelineStep[] = [
-  { role: "MINER",      icon: "⛏️",  label: "Mined",       active: false, color: "#B45309" },
-  { role: "CUTTER",     icon: "✂️",  label: "Cut",          active: false, color: "#1D4ED8" },
-  { role: "TREATER",    icon: "🧪",  label: "Treated",      active: false, color: "#6D28D9" },
-  { role: "GEM_LAB",   icon: "🔬",  label: "Certified",    active: false, color: "#0891B2" },
-  { role: "TRADER",    icon: "🤝",  label: "Traded",       active: false, color: "#7C3AED" },
-  { role: "JEWELLER",  icon: "💍",  label: "Set",          active: false, color: "#BE185D" },
-  { role: "RETAILER",  icon: "🏪",  label: "Retail",       active: false, color: "#059669" },
+  { role: "MINER",      icon: Pickaxe,      label: "Mined" },
+  { role: "CUTTER",     icon: Scissors,     label: "Cut" },
+  { role: "TREATER",    icon: FlaskConical, label: "Treated" },
+  { role: "GEM_LAB",   icon: Microscope,   label: "Certified" },
+  { role: "TRADER",    icon: Handshake,    label: "Traded" },
+  { role: "JEWELLER",  icon: Sparkles,     label: "Set" },
+  { role: "RETAILER",  icon: Store,        label: "Retail" },
 ];
 
 export function ProvenanceTimeline({ currentRole }: ProvenanceTimelineProps) {
@@ -381,16 +423,16 @@ export function ProvenanceTimeline({ currentRole }: ProvenanceTimelineProps) {
     <div
       style={{
         background: "#FFFFFF",
-        border: "1px solid #EBEBEB",
+        border: "1px solid #E4E4E7",
         borderRadius: 12,
         padding: "20px 24px",
       }}
     >
       <div
         style={{
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: 700,
-          color: "#6B7280",
+          color: "#71717A",
           textTransform: "uppercase",
           letterSpacing: "0.08em",
           fontFamily: "var(--font-sans)",
@@ -403,6 +445,7 @@ export function ProvenanceTimeline({ currentRole }: ProvenanceTimelineProps) {
         {SUPPLY_CHAIN_STEPS.map((step, idx) => {
           const isCurrent = step.role === currentRole;
           const isPast = idx < currentIdx;
+
           return (
             <React.Fragment key={step.role}>
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, minWidth: 60 }}>
@@ -411,23 +454,23 @@ export function ProvenanceTimeline({ currentRole }: ProvenanceTimelineProps) {
                     width: 38,
                     height: 38,
                     borderRadius: "50%",
-                    background: isCurrent ? step.color : isPast ? "#E5E7EB" : "#F3F4F6",
-                    border: isCurrent ? `2px solid ${step.color}` : "2px solid #E5E7EB",
+                    background: isCurrent ? "#18181B" : isPast ? "#27272A" : "#F4F4F5",
+                    border: isCurrent ? "2px solid #09090B" : "2px solid #E4E4E7",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: isCurrent ? 18 : 14,
+                    color: isCurrent || isPast ? "#FFFFFF" : "#71717A",
                     transition: "all 200ms ease",
-                    boxShadow: isCurrent ? `0 0 0 4px rgba(${hexToRgb(step.color.slice(1))}, 0.15)` : "none",
+                    boxShadow: isCurrent ? "0 0 0 4px rgba(24, 24, 27, 0.15)" : "none",
                   }}
                 >
-                  {step.icon}
+                  {renderLucideIcon(step.icon, 16)}
                 </div>
                 <span
                   style={{
                     fontSize: 10,
-                    fontWeight: isCurrent ? 700 : 400,
-                    color: isCurrent ? step.color : "#9CA3AF",
+                    fontWeight: isCurrent ? 700 : 500,
+                    color: isCurrent ? "#09090B" : isPast ? "#27272A" : "#A1A1AA",
                     fontFamily: "var(--font-sans)",
                     textAlign: "center",
                     whiteSpace: "nowrap",
@@ -441,7 +484,7 @@ export function ProvenanceTimeline({ currentRole }: ProvenanceTimelineProps) {
                   style={{
                     flex: 1,
                     height: 2,
-                    background: idx < currentIdx ? "#D1D5DB" : "#F3F4F6",
+                    background: idx < currentIdx ? "#27272A" : "#E4E4E7",
                     margin: "0 4px",
                     marginBottom: 22,
                   }}
@@ -455,27 +498,26 @@ export function ProvenanceTimeline({ currentRole }: ProvenanceTimelineProps) {
   );
 }
 
-// ── Hero Banner ────────────────────────────────────────────────────────────
+// ── Hero Banner (Luxury Greyscale with Lucide Icon) ─────────────────────────
 interface HeroBannerProps {
-  gradient: string;
-  icon: string;
+  gradient?: string;
+  icon: LucideIcon | React.ReactNode;
   label: string;
   description: string;
   greeting: string;
   primaryAction: React.ReactNode;
 }
 
-export function HeroBanner({ gradient, icon, label, description, greeting, primaryAction }: HeroBannerProps) {
+export function HeroBanner({ icon: Icon, label, description, greeting, primaryAction }: HeroBannerProps) {
   return (
     <div
       style={{
-        background: gradient,
+        background: "linear-gradient(135deg, #09090B 0%, #18181B 50%, #27272A 100%)",
         padding: "36px 40px",
         position: "relative",
         overflow: "hidden",
       }}
     >
-      {/* Decorative orbs */}
       <div
         style={{
           position: "absolute",
@@ -484,7 +526,7 @@ export function HeroBanner({ gradient, icon, label, description, greeting, prima
           width: 200,
           height: 200,
           borderRadius: "50%",
-          background: "rgba(255,255,255,0.06)",
+          background: "rgba(255,255,255,0.04)",
           pointerEvents: "none",
         }}
       />
@@ -496,7 +538,7 @@ export function HeroBanner({ gradient, icon, label, description, greeting, prima
           width: 140,
           height: 140,
           borderRadius: "50%",
-          background: "rgba(255,255,255,0.04)",
+          background: "rgba(255,255,255,0.02)",
           pointerEvents: "none",
         }}
       />
@@ -510,12 +552,26 @@ export function HeroBanner({ gradient, icon, label, description, greeting, prima
             marginBottom: 12,
           }}
         >
-          <span style={{ fontSize: 28 }}>{icon}</span>
+          <div
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 8,
+              background: "rgba(255,255,255,0.1)",
+              border: "1px solid rgba(255,255,255,0.15)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#FFFFFF",
+            }}
+          >
+            {renderLucideIcon(Icon, 18)}
+          </div>
           <span
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: "rgba(255,255,255,0.7)",
+              color: "rgba(255,255,255,0.6)",
               textTransform: "uppercase",
               letterSpacing: "0.1em",
               fontFamily: "var(--font-sans)",
@@ -539,10 +595,11 @@ export function HeroBanner({ gradient, icon, label, description, greeting, prima
         <p
           style={{
             fontSize: 14,
-            color: "rgba(255,255,255,0.72)",
+            color: "rgba(255,255,255,0.7)",
             margin: "0 0 22px",
             fontFamily: "var(--font-sans)",
             maxWidth: 500,
+            lineHeight: 1.5,
           }}
         >
           {description}
@@ -552,14 +609,3 @@ export function HeroBanner({ gradient, icon, label, description, greeting, prima
     </div>
   );
 }
-
-// ── Helpers ────────────────────────────────────────────────────────────────
-function hexToRgb(hex: string): string {
-  const clean = hex.replace("#", "");
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return `${r}, ${g}, ${b}`;
-}
-
-export { hexToRgb };

@@ -13,6 +13,13 @@ import {
   ProvenanceTimeline,
   HeroBanner,
 } from "./DashboardComponents";
+import {
+  Briefcase,
+  Store,
+  ArrowLeftRight,
+  Clock,
+  ArrowRight,
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 const CFG = ROLE_CONFIGS.TRADER;
@@ -32,10 +39,10 @@ export default function TraderDashboard() {
   }, []);
 
   const stats = [
-    { label: "In Portfolio", value: stones.length, icon: "💼", trend: "Stones in possession" },
-    { label: "Marketplace", value: "Live", icon: "🏪", trend: "Gem store active" },
-    { label: "Transfers This Month", value: 3, icon: "↔️", trend: "Completed transfers" },
-    { label: "Pending Transfers", value: 1, icon: "⏳", trend: "Awaiting confirmation" },
+    { label: "In Portfolio", value: stones.length, icon: Briefcase, trend: "Stones in possession" },
+    { label: "Marketplace", value: "Live", icon: Store, trend: "Gem store active" },
+    { label: "Transfers This Month", value: 3, icon: ArrowLeftRight, trend: "Completed transfers" },
+    { label: "Pending Transfers", value: 1, icon: Clock, trend: "Awaiting confirmation" },
   ];
 
   return (
@@ -50,8 +57,7 @@ export default function TraderDashboard() {
           <ActionButton
             id="gem-store-btn"
             label="Open Gem Store"
-            icon="🏪"
-            color="#FFFFFF"
+            icon={Store}
             onClick={() => navigate("/marketplace")}
             size="lg"
           />
@@ -68,7 +74,7 @@ export default function TraderDashboard() {
           }}
         >
           {stats.map((s) => (
-            <StatCard key={s.label} {...s} color={CFG.color} colorHex={CFG.colorHex} />
+            <StatCard key={s.label} {...s} />
           ))}
         </div>
 
@@ -79,8 +85,8 @@ export default function TraderDashboard() {
         {/* Gem Store CTA Banner */}
         <div
           style={{
-            background: `linear-gradient(135deg, ${CFG.colorLight} 0%, #FFFFFF 100%)`,
-            border: `1px solid ${CFG.colorBorder}`,
+            background: "#F4F4F5",
+            border: "1px solid #E4E4E7",
             borderRadius: 12,
             padding: "24px 28px",
             marginBottom: 28,
@@ -95,17 +101,20 @@ export default function TraderDashboard() {
               style={{
                 fontSize: 15,
                 fontWeight: 700,
-                color: "#111827",
+                color: "#09090B",
                 fontFamily: "var(--font-sans)",
                 marginBottom: 4,
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
               }}
             >
-              🏪 Gem Store Marketplace
+              <Store size={18} /> Gem Store Marketplace
             </div>
             <p
               style={{
                 fontSize: 13,
-                color: "#6B7280",
+                color: "#71717A",
                 fontFamily: "var(--font-sans)",
                 margin: 0,
               }}
@@ -116,8 +125,7 @@ export default function TraderDashboard() {
           </div>
           <ActionButton
             label="Browse Marketplace"
-            icon="→"
-            color={CFG.color}
+            icon={ArrowRight}
             onClick={() => navigate("/marketplace")}
           />
         </div>
@@ -130,7 +138,6 @@ export default function TraderDashboard() {
             alignItems: "start",
           }}
         >
-          {/* Portfolio */}
           <div>
             <SectionHeader
               title="My Portfolio"
@@ -138,27 +145,25 @@ export default function TraderDashboard() {
               action={
                 <ActionButton
                   label="Browse Market"
-                  icon="🏪"
-                  color={CFG.color}
+                  icon={Store}
                   onClick={() => navigate("/marketplace")}
                   size="sm"
                 />
               }
             />
             {loading ? (
-              <p style={{ color: "#9CA3AF", fontFamily: "var(--font-sans)", fontSize: 14 }}>
+              <p style={{ color: "#71717A", fontFamily: "var(--font-sans)", fontSize: 14 }}>
                 Loading portfolio...
               </p>
             ) : stones.length === 0 ? (
               <EmptyState
-                icon="💼"
+                icon={Briefcase}
                 title="Portfolio is empty"
                 description="Head to the Gem Store to browse available gemstones and start building your portfolio."
                 action={
                   <ActionButton
                     label="Open Gem Store"
-                    icon="🏪"
-                    color={CFG.color}
+                    icon={Store}
                     onClick={() => navigate("/marketplace")}
                   />
                 }
@@ -168,19 +173,17 @@ export default function TraderDashboard() {
                 <StoneRow
                   key={stone.id}
                   stone={stone}
-                  accentColor={CFG.color}
                   onClick={() => navigate(`/stones/${stone.id}`)}
                 />
               ))
             )}
           </div>
 
-          {/* Right panel */}
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div
               style={{
                 background: "#FFFFFF",
-                border: "1px solid #EBEBEB",
+                border: "1px solid #E4E4E7",
                 borderRadius: 12,
                 padding: "20px",
               }}
@@ -189,20 +192,17 @@ export default function TraderDashboard() {
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <ActionButton
                   label="Browse Gem Store"
-                  icon="🏪"
-                  color={CFG.color}
+                  icon={Store}
                   onClick={() => navigate("/marketplace")}
                 />
                 <ActionButton
                   label="My Portfolio"
-                  icon="💼"
-                  color="#374151"
+                  icon={Briefcase}
                   onClick={() => navigate("/stones")}
                 />
                 <ActionButton
                   label="Transfer History"
-                  icon="↔️"
-                  color="#6B7280"
+                  icon={ArrowLeftRight}
                   onClick={() => toast("Transfer history coming soon!", { icon: "🚧" })}
                 />
               </div>
@@ -210,8 +210,8 @@ export default function TraderDashboard() {
 
             <div
               style={{
-                background: CFG.colorLight,
-                border: `1px solid ${CFG.colorBorder}`,
+                background: "#F4F4F5",
+                border: "1px solid #E4E4E7",
                 borderRadius: 12,
                 padding: "20px",
               }}
@@ -220,7 +220,7 @@ export default function TraderDashboard() {
                 style={{
                   fontSize: 12,
                   fontWeight: 700,
-                  color: CFG.color,
+                  color: "#18181B",
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
                   fontFamily: "var(--font-sans)",

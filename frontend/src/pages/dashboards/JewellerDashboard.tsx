@@ -12,6 +12,13 @@ import {
   HeroBanner,
   ComingSoonBadge,
 } from "./DashboardComponents";
+import {
+  Sparkles,
+  Gem,
+  FileEdit,
+  CheckCircle2,
+  Plus,
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 const CFG = ROLE_CONFIGS.JEWELLER;
@@ -33,12 +40,11 @@ export default function JewellerDashboard() {
       .catch(() => setStones([]));
   }, []);
 
-
   const stats = [
-    { label: "Pieces Created", value: MOCK_PIECES.length, icon: "💍", trend: "Jewellery items" },
-    { label: "Stones Linked", value: stones.length, icon: "💎", trend: "In jewellery pieces" },
-    { label: "Drafts", value: MOCK_PIECES.filter((p) => p.status === "DRAFT").length, icon: "📝", trend: "In progress" },
-    { label: "Complete", value: MOCK_PIECES.filter((p) => p.status === "COMPLETE").length, icon: "✅", trend: "Finished pieces" },
+    { label: "Pieces Created", value: MOCK_PIECES.length, icon: Sparkles, trend: "Jewellery items" },
+    { label: "Stones Linked", value: stones.length, icon: Gem, trend: "In jewellery pieces" },
+    { label: "Drafts", value: MOCK_PIECES.filter((p) => p.status === "DRAFT").length, icon: FileEdit, trend: "In progress" },
+    { label: "Complete", value: MOCK_PIECES.filter((p) => p.status === "COMPLETE").length, icon: CheckCircle2, trend: "Finished pieces" },
   ];
 
   return (
@@ -53,8 +59,7 @@ export default function JewellerDashboard() {
           <ActionButton
             id="create-piece-btn"
             label="Create Jewellery Piece"
-            icon="💍"
-            color="#FFFFFF"
+            icon={Sparkles}
             onClick={() => toast("Jewellery creation coming soon!", { icon: "🚧" })}
             size="lg"
           />
@@ -71,7 +76,7 @@ export default function JewellerDashboard() {
           }}
         >
           {stats.map((s) => (
-            <StatCard key={s.label} {...s} color={CFG.color} colorHex={CFG.colorHex} />
+            <StatCard key={s.label} {...s} />
           ))}
         </div>
 
@@ -93,7 +98,7 @@ export default function JewellerDashboard() {
                 key={piece.id}
                 style={{
                   background: "#FFFFFF",
-                  border: "1px solid #EBEBEB",
+                  border: "1px solid #E4E4E7",
                   borderRadius: 8,
                   padding: "14px 16px",
                   marginBottom: 6,
@@ -107,21 +112,22 @@ export default function JewellerDashboard() {
                     width: 38,
                     height: 38,
                     borderRadius: 8,
-                    background: CFG.colorLight,
+                    background: "#F4F4F5",
+                    border: "1px solid #E4E4E7",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: 20,
+                    color: "#18181B",
                   }}
                 >
-                  💍
+                  <Sparkles size={18} />
                 </div>
                 <div style={{ flex: 1 }}>
                   <div
                     style={{
                       fontSize: 14,
                       fontWeight: 600,
-                      color: "#111827",
+                      color: "#09090B",
                       fontFamily: "var(--font-sans)",
                     }}
                   >
@@ -130,7 +136,7 @@ export default function JewellerDashboard() {
                   <div
                     style={{
                       fontSize: 12,
-                      color: "#6B7280",
+                      color: "#71717A",
                       fontFamily: "var(--font-sans)",
                     }}
                   >
@@ -140,8 +146,9 @@ export default function JewellerDashboard() {
                 <span
                   style={{
                     padding: "4px 10px",
-                    background: piece.status === "COMPLETE" ? "#ECFDF5" : "#FEF3C7",
-                    color: piece.status === "COMPLETE" ? "#065F46" : "#92400E",
+                    background: piece.status === "COMPLETE" ? "#18181B" : "#F4F4F5",
+                    color: piece.status === "COMPLETE" ? "#FFFFFF" : "#52525B",
+                    border: "1px solid #E4E4E7",
                     borderRadius: 20,
                     fontSize: 11,
                     fontWeight: 700,
@@ -158,7 +165,7 @@ export default function JewellerDashboard() {
             <div
               style={{
                 background: "#FFFFFF",
-                border: "1px solid #EBEBEB",
+                border: "1px solid #E4E4E7",
                 borderRadius: 12,
                 padding: "20px",
               }}
@@ -167,22 +174,20 @@ export default function JewellerDashboard() {
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <ActionButton
                   label="Create Piece"
-                  icon="💍"
-                  color={CFG.color}
+                  icon={Plus}
                   onClick={() => toast("Coming soon!", { icon: "🚧" })}
                 />
                 <ActionButton
                   label="Link a Stone"
-                  icon="💎"
-                  color="#374151"
+                  icon={Gem}
                   onClick={() => navigate("/stones")}
                 />
               </div>
             </div>
             <div
               style={{
-                background: CFG.colorLight,
-                border: `1px solid ${CFG.colorBorder}`,
+                background: "#F4F4F5",
+                border: "1px solid #E4E4E7",
                 borderRadius: 12,
                 padding: "20px",
               }}
@@ -191,7 +196,7 @@ export default function JewellerDashboard() {
                 style={{
                   fontSize: 12,
                   fontWeight: 700,
-                  color: CFG.color,
+                  color: "#18181B",
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
                   fontFamily: "var(--font-sans)",

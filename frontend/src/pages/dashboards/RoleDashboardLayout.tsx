@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { ROLE_CONFIGS, ROLE_ROUTE_MAP } from "./roleConfig";
+import { Gem, LogOut } from "lucide-react";
 import toast from "react-hot-toast";
 
 interface Props {
@@ -18,6 +19,7 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
 
   if (!config) return null;
 
+  const RoleIcon = config.icon;
   const otherRoles = approvedRoles.filter((r) => r !== roleKey);
 
   return (
@@ -42,8 +44,12 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
           style={{
             padding: "22px 20px 18px",
             borderBottom: "1px solid rgba(255,255,255,0.06)",
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
           }}
         >
+          <Gem size={18} color="#FFFFFF" />
           <span
             style={{
               color: "#FFFFFF",
@@ -53,7 +59,7 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
               letterSpacing: "-0.01em",
             }}
           >
-            💎 GemTrace
+            GemTrace
           </span>
         </div>
 
@@ -70,17 +76,30 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
               alignItems: "center",
               gap: 10,
               padding: "10px 12px",
-              background: `rgba(${hexToRgb(config.colorHex)}, 0.12)`,
+              background: "rgba(255,255,255,0.06)",
               borderRadius: 8,
-              border: `1px solid rgba(${hexToRgb(config.colorHex)}, 0.3)`,
+              border: "1px solid rgba(255,255,255,0.1)",
             }}
           >
-            <span style={{ fontSize: 22, lineHeight: 1 }}>{config.icon}</span>
+            <div
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 6,
+                background: "rgba(255,255,255,0.1)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <RoleIcon size={16} color="#FFFFFF" />
+            </div>
             <div>
               <div
                 style={{
-                  color: config.color,
-                  fontSize: 10,
+                  color: "rgba(255,255,255,0.45)",
+                  fontSize: 9,
                   fontWeight: 700,
                   textTransform: "uppercase",
                   letterSpacing: "0.1em",
@@ -92,7 +111,7 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
               <div
                 style={{
                   color: "#FFFFFF",
-                  fontSize: 14,
+                  fontSize: 13.5,
                   fontWeight: 600,
                   fontFamily: "var(--font-sans)",
                 }}
@@ -106,8 +125,11 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
         {/* Navigation */}
         <nav style={{ padding: "10px 10px", flex: 1 }}>
           {config.navItems.map((item) => {
-            const isActive = location.pathname === item.path && item.path !== "#";
+            const isActive =
+              (location.pathname === item.path && item.path !== "#") ||
+              (item.path === "/stones" && location.pathname.startsWith("/stones"));
             const isDisabled = item.disabled;
+            const ItemIcon = item.icon;
 
             return (
               <button
@@ -122,16 +144,16 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 9,
+                  gap: 10,
                   width: "100%",
                   padding: "9px 10px",
                   background: isActive
-                    ? `rgba(${hexToRgb(config.colorHex)}, 0.18)`
+                    ? "rgba(255,255,255,0.12)"
                     : "transparent",
                   border: "none",
                   borderRadius: 6,
                   color: isActive
-                    ? config.color
+                    ? "#FFFFFF"
                     : isDisabled
                     ? "rgba(255,255,255,0.22)"
                     : "rgba(255,255,255,0.62)",
@@ -155,15 +177,11 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
                       width: 3,
                       height: 18,
                       borderRadius: 2,
-                      background: config.color,
+                      background: "#FFFFFF",
                     }}
                   />
                 )}
-                <span
-                  style={{ fontSize: 15, width: 22, textAlign: "center", flexShrink: 0 }}
-                >
-                  {item.icon}
-                </span>
+                <ItemIcon size={16} style={{ flexShrink: 0 }} />
                 {item.label}
                 {isDisabled && (
                   <span
@@ -208,6 +226,7 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
             {otherRoles.map((role) => {
               const rc = ROLE_CONFIGS[role];
               if (!rc) return null;
+              const SwitcherIcon = rc.icon;
               return (
                 <button
                   key={role}
@@ -231,7 +250,7 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
                     transition: "all 150ms ease",
                   }}
                 >
-                  <span style={{ fontSize: 14 }}>{rc.icon}</span>
+                  <SwitcherIcon size={14} />
                   <span>{rc.label}</span>
                 </button>
               );
@@ -259,7 +278,8 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
                 width: 32,
                 height: 32,
                 borderRadius: "50%",
-                background: config.color,
+                background: "rgba(255,255,255,0.12)",
+                border: "1px solid rgba(255,255,255,0.18)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -305,12 +325,16 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
             id="logout-btn"
             onClick={logout}
             style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 6,
               width: "100%",
               padding: "8px 0",
               background: "rgba(255,255,255,0.04)",
               border: "1px solid rgba(255,255,255,0.09)",
               borderRadius: 6,
-              color: "rgba(255,255,255,0.42)",
+              color: "rgba(255,255,255,0.52)",
               fontSize: 13,
               fontWeight: 500,
               cursor: "pointer",
@@ -318,6 +342,7 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
               transition: "all 150ms ease",
             }}
           >
+            <LogOut size={14} />
             Sign Out
           </button>
         </div>
@@ -331,10 +356,4 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
   );
 }
 
-/** Convert a 6-char hex string to "R, G, B" for use in rgba() */
-function hexToRgb(hex: string): string {
-  const r = parseInt(hex.slice(0, 2), 16);
-  const g = parseInt(hex.slice(2, 4), 16);
-  const b = parseInt(hex.slice(4, 6), 16);
-  return `${r}, ${g}, ${b}`;
-}
+

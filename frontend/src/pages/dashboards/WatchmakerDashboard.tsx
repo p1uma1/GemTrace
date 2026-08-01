@@ -13,6 +13,12 @@ import {
   HeroBanner,
   ComingSoonBadge,
 } from "./DashboardComponents";
+import {
+  Watch,
+  Wrench,
+  Cog,
+  CheckCircle2,
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 const CFG = ROLE_CONFIGS.WATCHMAKER;
@@ -37,10 +43,10 @@ export default function WatchmakerDashboard() {
   }, []);
 
   const stats = [
-    { label: "Watches Assembled", value: MOCK_WATCHES.length, icon: "⌚", trend: "All time" },
-    { label: "Components Linked", value: stones.length + 8, icon: "🔧", trend: "Gems & parts" },
-    { label: "In Assembly", value: MOCK_WATCHES.filter((w) => w.status === "ASSEMBLY").length, icon: "⚙️", trend: "In progress" },
-    { label: "Complete", value: MOCK_WATCHES.filter((w) => w.status === "COMPLETE").length, icon: "✅", trend: "Finished" },
+    { label: "Watches Assembled", value: MOCK_WATCHES.length, icon: Watch, trend: "All time" },
+    { label: "Components Linked", value: stones.length + 8, icon: Wrench, trend: "Gems & parts" },
+    { label: "In Assembly", value: MOCK_WATCHES.filter((w) => w.status === "ASSEMBLY").length, icon: Cog, trend: "In progress" },
+    { label: "Complete", value: MOCK_WATCHES.filter((w) => w.status === "COMPLETE").length, icon: CheckCircle2, trend: "Finished" },
   ];
 
   return (
@@ -55,8 +61,7 @@ export default function WatchmakerDashboard() {
           <ActionButton
             id="assemble-watch-btn"
             label="Assemble Watch"
-            icon="⌚"
-            color="#FFFFFF"
+            icon={Watch}
             onClick={() => toast("Watch assembly coming soon!", { icon: "🚧" })}
             size="lg"
           />
@@ -73,7 +78,7 @@ export default function WatchmakerDashboard() {
           }}
         >
           {stats.map((s) => (
-            <StatCard key={s.label} {...s} color={CFG.color} colorHex={CFG.colorHex} />
+            <StatCard key={s.label} {...s} />
           ))}
         </div>
 
@@ -91,7 +96,7 @@ export default function WatchmakerDashboard() {
                 key={watch.id}
                 style={{
                   background: "#FFFFFF",
-                  border: "1px solid #EBEBEB",
+                  border: "1px solid #E4E4E7",
                   borderRadius: 8,
                   padding: "14px 16px",
                   marginBottom: 6,
@@ -105,28 +110,30 @@ export default function WatchmakerDashboard() {
                     width: 38,
                     height: 38,
                     borderRadius: 8,
-                    background: CFG.colorLight,
+                    background: "#F4F4F5",
+                    border: "1px solid #E4E4E7",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: 20,
+                    color: "#18181B",
                   }}
                 >
-                  ⌚
+                  <Watch size={18} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: "#111827", fontFamily: "var(--font-sans)" }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: "#09090B", fontFamily: "var(--font-sans)" }}>
                     {watch.name}
                   </div>
-                  <div style={{ fontSize: 12, color: "#6B7280", fontFamily: "var(--font-sans)" }}>
+                  <div style={{ fontSize: 12, color: "#71717A", fontFamily: "var(--font-sans)" }}>
                     {watch.components} components linked · {watch.createdAt}
                   </div>
                 </div>
                 <span
                   style={{
                     padding: "4px 10px",
-                    background: watch.status === "COMPLETE" ? "#F0F0EE" : "#EFF6FF",
-                    color: watch.status === "COMPLETE" ? "#374151" : "#1E40AF",
+                    background: watch.status === "COMPLETE" ? "#18181B" : "#F4F4F5",
+                    color: watch.status === "COMPLETE" ? "#FFFFFF" : "#52525B",
+                    border: "1px solid #E4E4E7",
                     borderRadius: 20,
                     fontSize: 11,
                     fontWeight: 700,
@@ -144,12 +151,12 @@ export default function WatchmakerDashboard() {
                 subtitle="Certified gemstones available for assembly"
               />
               {loading ? (
-                <p style={{ color: "#9CA3AF", fontFamily: "var(--font-sans)", fontSize: 14 }}>
+                <p style={{ color: "#71717A", fontFamily: "var(--font-sans)", fontSize: 14 }}>
                   Loading components...
                 </p>
               ) : stones.length === 0 ? (
                 <EmptyState
-                  icon="🔧"
+                  icon={Wrench}
                   title="No components available"
                   description="Components will appear here once gemstones are registered and certified."
                 />
@@ -160,7 +167,6 @@ export default function WatchmakerDashboard() {
                     <StoneRow
                       key={stone.id}
                       stone={stone}
-                      accentColor={CFG.color}
                       onClick={() => navigate(`/stones/${stone.id}`)}
                     />
                   ))
@@ -170,28 +176,26 @@ export default function WatchmakerDashboard() {
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div
-              style={{ background: "#FFFFFF", border: "1px solid #EBEBEB", borderRadius: 12, padding: "20px" }}
+              style={{ background: "#FFFFFF", border: "1px solid #E4E4E7", borderRadius: 12, padding: "20px" }}
             >
               <SectionHeader title="Quick Actions" />
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <ActionButton
                   label="Assemble Watch"
-                  icon="⌚"
-                  color={CFG.color}
+                  icon={Watch}
                   onClick={() => toast("Coming soon!", { icon: "🚧" })}
                 />
                 <ActionButton
                   label="Component Library"
-                  icon="🔧"
-                  color="#374151"
+                  icon={Wrench}
                   onClick={() => navigate("/stones")}
                 />
               </div>
             </div>
             <div
               style={{
-                background: CFG.colorLight,
-                border: `1px solid ${CFG.colorBorder}`,
+                background: "#F4F4F5",
+                border: "1px solid #E4E4E7",
                 borderRadius: 12,
                 padding: "20px",
               }}
@@ -200,7 +204,7 @@ export default function WatchmakerDashboard() {
                 style={{
                   fontSize: 12,
                   fontWeight: 700,
-                  color: CFG.color,
+                  color: "#18181B",
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
                   fontFamily: "var(--font-sans)",

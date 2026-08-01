@@ -1,5 +1,4 @@
 import { useApprovedRoles } from "./useApprovedRoles";
-
 import { ROLE_CONFIGS } from "./roleConfig";
 import RoleDashboardLayout from "./RoleDashboardLayout";
 import {
@@ -11,6 +10,12 @@ import {
   HeroBanner,
   ComingSoonBadge,
 } from "./DashboardComponents";
+import {
+  Scissors,
+  ClipboardList,
+  Zap,
+  Calendar,
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 const CFG = ROLE_CONFIGS.CUTTER;
@@ -45,10 +50,10 @@ export default function CutterDashboard() {
   const { approvedRoles } = useApprovedRoles();
 
   const stats = [
-    { label: "Stones Processed", value: 14, icon: "✂️", trend: "All time" },
-    { label: "In Queue", value: MOCK_EVENTS.length, icon: "📋", trend: "Pending processing" },
-    { label: "Splits Performed", value: 3, icon: "⚡", trend: "Parent stones split" },
-    { label: "This Month", value: 5, icon: "📅", trend: "July 2026" },
+    { label: "Stones Processed", value: 14, icon: Scissors, trend: "All time" },
+    { label: "In Queue", value: MOCK_EVENTS.length, icon: ClipboardList, trend: "Pending processing" },
+    { label: "Splits Performed", value: 3, icon: Zap, trend: "Parent stones split" },
+    { label: "This Month", value: 5, icon: Calendar, trend: "July 2026" },
   ];
 
   return (
@@ -63,8 +68,7 @@ export default function CutterDashboard() {
           <ActionButton
             id="record-cut-btn"
             label="Record Cutting Event"
-            icon="✂️"
-            color="#FFFFFF"
+            icon={Scissors}
             onClick={() => toast("Cutting event recording coming soon!", { icon: "🚧" })}
             size="lg"
           />
@@ -81,7 +85,7 @@ export default function CutterDashboard() {
           }}
         >
           {stats.map((s) => (
-            <StatCard key={s.label} {...s} color={CFG.color} colorHex={CFG.colorHex} />
+            <StatCard key={s.label} {...s} />
           ))}
         </div>
 
@@ -103,7 +107,7 @@ export default function CutterDashboard() {
                 key={stone.id}
                 style={{
                   background: "#FFFFFF",
-                  border: "1px solid #EBEBEB",
+                  border: "1px solid #E4E4E7",
                   borderRadius: 8,
                   padding: "14px 16px",
                   marginBottom: 6,
@@ -115,28 +119,30 @@ export default function CutterDashboard() {
                       width: 38,
                       height: 38,
                       borderRadius: 8,
-                      background: CFG.colorLight,
+                      background: "#F4F4F5",
+                      border: "1px solid #E4E4E7",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontSize: 18,
+                      color: "#18181B",
                     }}
                   >
-                    ✂️
+                    <Scissors size={18} />
                   </div>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 14, fontWeight: 600, color: "#111827", fontFamily: "var(--font-sans)" }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: "#09090B", fontFamily: "var(--font-sans)" }}>
                       {stone.gemType} — {stone.origin}
                     </div>
-                    <div style={{ fontSize: 12, color: "#6B7280", fontFamily: "var(--font-sans)" }}>
+                    <div style={{ fontSize: 12, color: "#71717A", fontFamily: "var(--font-sans)" }}>
                       {stone.weight} ct rough · {new Date(stone.createdAt).toLocaleDateString()}
                     </div>
                   </div>
                   <span
                     style={{
                       padding: "4px 10px",
-                      background: "#EFF6FF",
-                      color: "#1E40AF",
+                      background: "#F4F4F5",
+                      color: "#52525B",
+                      border: "1px solid #E4E4E7",
                       borderRadius: 20,
                       fontSize: 11,
                       fontWeight: 700,
@@ -149,7 +155,7 @@ export default function CutterDashboard() {
                 <div
                   style={{
                     fontSize: 12,
-                    color: "#6B7280",
+                    color: "#71717A",
                     fontFamily: "var(--font-sans)",
                     paddingLeft: 50,
                     fontStyle: "italic",
@@ -166,7 +172,6 @@ export default function CutterDashboard() {
                 <StoneRow
                   key={stone.id}
                   stone={stone}
-                  accentColor={CFG.color}
                   onClick={() => toast("Cutting event detail coming soon!", { icon: "✂️" })}
                 />
               ))}
@@ -177,7 +182,7 @@ export default function CutterDashboard() {
             <div
               style={{
                 background: "#FFFFFF",
-                border: "1px solid #EBEBEB",
+                border: "1px solid #E4E4E7",
                 borderRadius: 12,
                 padding: "20px",
               }}
@@ -186,22 +191,20 @@ export default function CutterDashboard() {
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <ActionButton
                   label="Record Cut Event"
-                  icon="✂️"
-                  color={CFG.color}
+                  icon={Scissors}
                   onClick={() => toast("Coming soon!", { icon: "🚧" })}
                 />
                 <ActionButton
                   label="Split Stone"
-                  icon="⚡"
-                  color="#374151"
+                  icon={Zap}
                   onClick={() => toast("Coming soon!", { icon: "🚧" })}
                 />
               </div>
             </div>
             <div
               style={{
-                background: CFG.colorLight,
-                border: `1px solid ${CFG.colorBorder}`,
+                background: "#F4F4F5",
+                border: "1px solid #E4E4E7",
                 borderRadius: 12,
                 padding: "20px",
               }}
@@ -210,7 +213,7 @@ export default function CutterDashboard() {
                 style={{
                   fontSize: 12,
                   fontWeight: 700,
-                  color: CFG.color,
+                  color: "#18181B",
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
                   fontFamily: "var(--font-sans)",

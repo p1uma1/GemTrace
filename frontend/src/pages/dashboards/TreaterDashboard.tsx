@@ -1,5 +1,4 @@
 import { useNavigate } from "react-router-dom";
-
 import { useApprovedRoles } from "./useApprovedRoles";
 import { ROLE_CONFIGS } from "./roleConfig";
 import RoleDashboardLayout from "./RoleDashboardLayout";
@@ -12,15 +11,26 @@ import {
   HeroBanner,
   ComingSoonBadge,
 } from "./DashboardComponents";
+import {
+  FlaskConical,
+  ClipboardList,
+  FileText,
+  Calendar,
+  Flame,
+  Droplets,
+  Zap,
+  Palette,
+  Gem,
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 const CFG = ROLE_CONFIGS.TREATER;
 
 const TREATMENT_TYPES = [
-  { id: "heat", label: "Heat Treatment", icon: "🔥", count: 8 },
-  { id: "oiling", label: "Cedar Oil", icon: "💧", count: 5 },
-  { id: "irradiation", label: "Irradiation", icon: "☢️", count: 2 },
-  { id: "coating", label: "Surface Coating", icon: "🎨", count: 1 },
+  { id: "heat", label: "Heat Treatment", icon: Flame, count: 8 },
+  { id: "oiling", label: "Cedar Oil", icon: Droplets, count: 5 },
+  { id: "irradiation", label: "Irradiation", icon: Zap, count: 2 },
+  { id: "coating", label: "Surface Coating", icon: Palette, count: 1 },
 ];
 
 const MOCK_QUEUE = [
@@ -33,10 +43,10 @@ export default function TreaterDashboard() {
   const { approvedRoles } = useApprovedRoles();
 
   const stats = [
-    { label: "Stones Treated", value: 16, icon: "🧪", trend: "All time" },
-    { label: "In Queue", value: MOCK_QUEUE.length, icon: "📋", trend: "Awaiting treatment" },
-    { label: "Declarations Filed", value: 16, icon: "📄", trend: "Blockchain records" },
-    { label: "This Month", value: 4, icon: "📅", trend: "July 2026" },
+    { label: "Stones Treated", value: 16, icon: FlaskConical, trend: "All time" },
+    { label: "In Queue", value: MOCK_QUEUE.length, icon: ClipboardList, trend: "Awaiting treatment" },
+    { label: "Declarations Filed", value: 16, icon: FileText, trend: "Blockchain records" },
+    { label: "This Month", value: 4, icon: Calendar, trend: "July 2026" },
   ];
 
   return (
@@ -51,8 +61,7 @@ export default function TreaterDashboard() {
           <ActionButton
             id="declare-treatment-btn"
             label="Declare Treatment"
-            icon="🧪"
-            color="#FFFFFF"
+            icon={FlaskConical}
             onClick={() => toast("Treatment declaration coming soon!", { icon: "🚧" })}
             size="lg"
           />
@@ -69,7 +78,7 @@ export default function TreaterDashboard() {
           }}
         >
           {stats.map((s) => (
-            <StatCard key={s.label} {...s} color={CFG.color} colorHex={CFG.colorHex} />
+            <StatCard key={s.label} {...s} />
           ))}
         </div>
 
@@ -87,42 +96,59 @@ export default function TreaterDashboard() {
               gap: 12,
             }}
           >
-            {TREATMENT_TYPES.map((t) => (
-              <div
-                key={t.id}
-                style={{
-                  background: "#FFFFFF",
-                  border: "1px solid #EBEBEB",
-                  borderRadius: 10,
-                  padding: "16px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 8,
-                }}
-              >
-                <span style={{ fontSize: 24 }}>{t.icon}</span>
+            {TREATMENT_TYPES.map((t) => {
+              const TIcon = t.icon;
+              return (
                 <div
+                  key={t.id}
                   style={{
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color: "#374151",
-                    fontFamily: "var(--font-sans)",
+                    background: "#FFFFFF",
+                    border: "1px solid #E4E4E7",
+                    borderRadius: 10,
+                    padding: "16px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 8,
                   }}
                 >
-                  {t.label}
+                  <div
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 6,
+                      background: "#F4F4F5",
+                      border: "1px solid #E4E4E7",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "#18181B",
+                    }}
+                  >
+                    <TIcon size={16} />
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: "#374151",
+                      fontFamily: "var(--font-sans)",
+                    }}
+                  >
+                    {t.label}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: 24,
+                      fontWeight: 700,
+                      color: "#09090B",
+                      fontFamily: "var(--font-serif)",
+                    }}
+                  >
+                    {t.count}
+                  </div>
                 </div>
-                <div
-                  style={{
-                    fontSize: 24,
-                    fontWeight: 700,
-                    color: CFG.color,
-                    fontFamily: "var(--font-serif)",
-                  }}
-                >
-                  {t.count}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -139,7 +165,6 @@ export default function TreaterDashboard() {
               <StoneRow
                 key={stone.id}
                 stone={stone}
-                accentColor={CFG.color}
                 onClick={() => toast("Treatment declaration coming soon!", { icon: "🧪" })}
               />
             ))}
@@ -147,28 +172,26 @@ export default function TreaterDashboard() {
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div
-              style={{ background: "#FFFFFF", border: "1px solid #EBEBEB", borderRadius: 12, padding: "20px" }}
+              style={{ background: "#FFFFFF", border: "1px solid #E4E4E7", borderRadius: 12, padding: "20px" }}
             >
               <SectionHeader title="Quick Actions" />
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <ActionButton
                   label="Declare Treatment"
-                  icon="🧪"
-                  color={CFG.color}
+                  icon={FlaskConical}
                   onClick={() => toast("Coming soon!", { icon: "🚧" })}
                 />
                 <ActionButton
                   label="View My Stones"
-                  icon="💎"
-                  color="#374151"
+                  icon={Gem}
                   onClick={() => navigate("/stones")}
                 />
               </div>
             </div>
             <div
               style={{
-                background: CFG.colorLight,
-                border: `1px solid ${CFG.colorBorder}`,
+                background: "#F4F4F5",
+                border: "1px solid #E4E4E7",
                 borderRadius: 12,
                 padding: "20px",
               }}
@@ -177,7 +200,7 @@ export default function TreaterDashboard() {
                 style={{
                   fontSize: 12,
                   fontWeight: 700,
-                  color: CFG.color,
+                  color: "#18181B",
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
                   fontFamily: "var(--font-sans)",

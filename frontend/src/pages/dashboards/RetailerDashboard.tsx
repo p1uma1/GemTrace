@@ -1,5 +1,4 @@
 import { useApprovedRoles } from "./useApprovedRoles";
-
 import { ROLE_CONFIGS } from "./roleConfig";
 import RoleDashboardLayout from "./RoleDashboardLayout";
 import {
@@ -10,6 +9,13 @@ import {
   HeroBanner,
   ComingSoonBadge,
 } from "./DashboardComponents";
+import {
+  Store,
+  Smartphone,
+  Eye,
+  TrendingUp,
+  Plus,
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 const CFG = ROLE_CONFIGS.RETAILER;
@@ -26,10 +32,10 @@ export default function RetailerDashboard() {
   const totalScans = MOCK_LISTINGS.reduce((acc, l) => acc + l.scans, 0);
 
   const stats = [
-    { label: "Listed Items", value: MOCK_LISTINGS.length, icon: "🏷️", trend: "Active listings" },
-    { label: "QR Codes Generated", value: MOCK_LISTINGS.filter((l) => l.qrGenerated).length, icon: "📱", trend: "Consumer QR codes" },
-    { label: "Consumer Scans", value: totalScans, icon: "👁️", trend: "Total provenance views" },
-    { label: "Conversion Rate", value: "14%", icon: "📈", trend: "Scans to inquiries" },
+    { label: "Listed Items", value: MOCK_LISTINGS.length, icon: Store, trend: "Active listings" },
+    { label: "QR Codes Generated", value: MOCK_LISTINGS.filter((l) => l.qrGenerated).length, icon: Smartphone, trend: "Consumer QR codes" },
+    { label: "Consumer Scans", value: totalScans, icon: Eye, trend: "Total provenance views" },
+    { label: "Conversion Rate", value: "14%", icon: TrendingUp, trend: "Scans to inquiries" },
   ];
 
   return (
@@ -44,8 +50,7 @@ export default function RetailerDashboard() {
           <ActionButton
             id="generate-qr-btn"
             label="Generate QR Code"
-            icon="📱"
-            color="#FFFFFF"
+            icon={Smartphone}
             onClick={() => toast("QR code generation coming soon!", { icon: "🚧" })}
             size="lg"
           />
@@ -62,7 +67,7 @@ export default function RetailerDashboard() {
           }}
         >
           {stats.map((s) => (
-            <StatCard key={s.label} {...s} color={CFG.color} colorHex={CFG.colorHex} />
+            <StatCard key={s.label} {...s} />
           ))}
         </div>
 
@@ -84,7 +89,7 @@ export default function RetailerDashboard() {
                 key={listing.id}
                 style={{
                   background: "#FFFFFF",
-                  border: "1px solid #EBEBEB",
+                  border: "1px solid #E4E4E7",
                   borderRadius: 8,
                   padding: "14px 16px",
                   marginBottom: 6,
@@ -98,20 +103,21 @@ export default function RetailerDashboard() {
                     width: 38,
                     height: 38,
                     borderRadius: 8,
-                    background: CFG.colorLight,
+                    background: "#F4F4F5",
+                    border: "1px solid #E4E4E7",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: 20,
+                    color: "#18181B",
                   }}
                 >
-                  🏷️
+                  <Store size={18} />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: "#111827", fontFamily: "var(--font-sans)" }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: "#09090B", fontFamily: "var(--font-sans)" }}>
                     {listing.name}
                   </div>
-                  <div style={{ fontSize: 12, color: "#6B7280", fontFamily: "var(--font-sans)" }}>
+                  <div style={{ fontSize: 12, color: "#71717A", fontFamily: "var(--font-sans)" }}>
                     {listing.price} · {listing.scans} consumer scan{listing.scans !== 1 ? "s" : ""}
                   </div>
                 </div>
@@ -119,8 +125,9 @@ export default function RetailerDashboard() {
                   <span
                     style={{
                       padding: "4px 10px",
-                      background: listing.qrGenerated ? "#ECFDF5" : "#F3F4F6",
-                      color: listing.qrGenerated ? "#065F46" : "#374151",
+                      background: listing.qrGenerated ? "#18181B" : "#F4F4F5",
+                      color: listing.qrGenerated ? "#FFFFFF" : "#52525B",
+                      border: "1px solid #E4E4E7",
                       borderRadius: 20,
                       fontSize: 11,
                       fontWeight: 700,
@@ -136,34 +143,31 @@ export default function RetailerDashboard() {
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div
-              style={{ background: "#FFFFFF", border: "1px solid #EBEBEB", borderRadius: 12, padding: "20px" }}
+              style={{ background: "#FFFFFF", border: "1px solid #E4E4E7", borderRadius: 12, padding: "20px" }}
             >
               <SectionHeader title="Quick Actions" />
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <ActionButton
                   label="Generate QR Code"
-                  icon="📱"
-                  color={CFG.color}
+                  icon={Smartphone}
                   onClick={() => toast("Coming soon!", { icon: "🚧" })}
                 />
                 <ActionButton
                   label="Preview Consumer View"
-                  icon="👁️"
-                  color="#374151"
+                  icon={Eye}
                   onClick={() => toast("Coming soon!", { icon: "🚧" })}
                 />
                 <ActionButton
                   label="Add Listing"
-                  icon="＋"
-                  color="#6B7280"
+                  icon={Plus}
                   onClick={() => toast("Coming soon!", { icon: "🚧" })}
                 />
               </div>
             </div>
             <div
               style={{
-                background: CFG.colorLight,
-                border: `1px solid ${CFG.colorBorder}`,
+                background: "#F4F4F5",
+                border: "1px solid #E4E4E7",
                 borderRadius: 12,
                 padding: "20px",
               }}
@@ -172,7 +176,7 @@ export default function RetailerDashboard() {
                 style={{
                   fontSize: 12,
                   fontWeight: 700,
-                  color: CFG.color,
+                  color: "#18181B",
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
                   fontFamily: "var(--font-sans)",

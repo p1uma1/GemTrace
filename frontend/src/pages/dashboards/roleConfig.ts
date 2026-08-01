@@ -1,18 +1,42 @@
 // ================================================================
-// GemTrace — Role Configuration
+// GemTrace — Role Configuration (Lucide Icons + Greyscale Theme)
 // Central registry for all role UI themes, nav items, and metadata
 // ================================================================
+
+import {
+  Pickaxe,
+  Microscope,
+  Handshake,
+  Sparkles,
+  Scissors,
+  Store,
+  FlaskConical,
+  Watch,
+  LayoutDashboard,
+  Gem,
+  Plus,
+  ScrollText,
+  ClipboardList,
+  FileText,
+  Briefcase,
+  ArrowLeftRight,
+  Smartphone,
+  Eye,
+  Zap,
+  Wrench,
+  LucideIcon,
+} from "lucide-react";
 
 export interface NavItem {
   label: string;
   path: string;
-  icon: string;
+  icon: LucideIcon;
   disabled?: boolean;
 }
 
 export interface RoleConfig {
   label: string;
-  icon: string;
+  icon: LucideIcon;
   color: string;        // Primary accent (text/borders)
   colorHex: string;     // Raw hex for opacity usage
   colorLight: string;   // Light bg for tinted surfaces
@@ -33,140 +57,146 @@ export const ROLE_ROUTE_MAP: Record<string, string> = {
   WATCHMAKER: '/dashboard/watchmaker',
 };
 
+const MONO_GRADIENT = 'linear-gradient(135deg, #09090B 0%, #18181B 50%, #27272A 100%)';
+const MONO_COLOR = '#18181B';
+const MONO_HEX = '18181B';
+const MONO_LIGHT = '#F4F4F5';
+const MONO_BORDER = '#E4E4E7';
+
 export const ROLE_CONFIGS: Record<string, RoleConfig> = {
   MINER: {
     label: 'Miner',
-    icon: '⛏️',
-    color: '#B45309',
-    colorHex: 'B45309',
-    colorLight: '#FFFBEB',
-    colorBorder: '#FDE68A',
-    gradient: 'linear-gradient(135deg, #78350F 0%, #B45309 50%, #D97706 100%)',
-    description: 'Origin & Registration',
+    icon: Pickaxe,
+    color: MONO_COLOR,
+    colorHex: MONO_HEX,
+    colorLight: MONO_LIGHT,
+    colorBorder: MONO_BORDER,
+    gradient: MONO_GRADIENT,
+    description: 'Origin & Registration Hub',
     navItems: [
-      { label: 'Overview',        path: '/dashboard/miner',     icon: '▤' },
-      { label: 'My Stones',       path: '/stones',              icon: '💎' },
-      { label: 'Register Stone',  path: '/stones/new/info',     icon: '＋' },
-      { label: 'Origin Records',  path: '#',                    icon: '📜', disabled: true },
+      { label: 'Overview',        path: '/dashboard/miner',     icon: LayoutDashboard },
+      { label: 'My Stones',       path: '/stones',              icon: Gem },
+      { label: 'Register Stone',  path: '/stones/new/info',     icon: Plus },
+      { label: 'Origin Records',  path: '#',                    icon: ScrollText, disabled: true },
     ],
   },
 
   GEM_LAB: {
     label: 'Gem Lab',
-    icon: '🔬',
-    color: '#0E7490',
-    colorHex: '0E7490',
-    colorLight: '#ECFEFF',
-    colorBorder: '#A5F3FC',
-    gradient: 'linear-gradient(135deg, #164E63 0%, #0891B2 50%, #06B6D4 100%)',
-    description: 'Certification & Analysis',
+    icon: Microscope,
+    color: MONO_COLOR,
+    colorHex: MONO_HEX,
+    colorLight: MONO_LIGHT,
+    colorBorder: MONO_BORDER,
+    gradient: MONO_GRADIENT,
+    description: 'Certification & Scientific Analysis',
     navItems: [
-      { label: 'Overview',           path: '/dashboard/gem-lab', icon: '▤' },
-      { label: 'Certification Queue',path: '#',                  icon: '📋', disabled: true },
-      { label: 'Issued Reports',     path: '#',                  icon: '📄', disabled: true },
-      { label: 'My Stones',          path: '/stones',            icon: '💎' },
+      { label: 'Overview',           path: '/dashboard/gem-lab', icon: LayoutDashboard },
+      { label: 'Certification Queue',path: '#',                  icon: ClipboardList, disabled: true },
+      { label: 'Issued Reports',     path: '#',                  icon: FileText, disabled: true },
+      { label: 'My Stones',          path: '/stones',            icon: Gem },
     ],
   },
 
   TRADER: {
     label: 'Trader',
-    icon: '🤝',
-    color: '#7C3AED',
-    colorHex: '7C3AED',
-    colorLight: '#F5F3FF',
-    colorBorder: '#DDD6FE',
-    gradient: 'linear-gradient(135deg, #4C1D95 0%, #7C3AED 50%, #8B5CF6 100%)',
-    description: 'Trade & Transfer',
+    icon: Handshake,
+    color: MONO_COLOR,
+    colorHex: MONO_HEX,
+    colorLight: MONO_LIGHT,
+    colorBorder: MONO_BORDER,
+    gradient: MONO_GRADIENT,
+    description: 'Trading & Custody Management',
     navItems: [
-      { label: 'Overview',         path: '/dashboard/trader', icon: '▤' },
-      { label: 'Gem Store',        path: '/marketplace',      icon: '🏪' },
-      { label: 'My Portfolio',     path: '/stones',           icon: '💼' },
-      { label: 'Transfer History', path: '#',                 icon: '↔️', disabled: true },
+      { label: 'Overview',         path: '/dashboard/trader', icon: LayoutDashboard },
+      { label: 'Gem Store',        path: '/marketplace',      icon: Store },
+      { label: 'My Portfolio',     path: '/stones',           icon: Briefcase },
+      { label: 'Transfer History', path: '#',                 icon: ArrowLeftRight, disabled: true },
     ],
   },
 
   JEWELLER: {
     label: 'Jeweller',
-    icon: '💍',
-    color: '#BE185D',
-    colorHex: 'BE185D',
-    colorLight: '#FFF1F2',
-    colorBorder: '#FECDD3',
-    gradient: 'linear-gradient(135deg, #881337 0%, #BE185D 50%, #DB2777 100%)',
-    description: 'Jewellery Creation',
+    icon: Sparkles,
+    color: MONO_COLOR,
+    colorHex: MONO_HEX,
+    colorLight: MONO_LIGHT,
+    colorBorder: MONO_BORDER,
+    gradient: MONO_GRADIENT,
+    description: 'Jewellery Assembly & Design',
     navItems: [
-      { label: 'Overview',      path: '/dashboard/jeweller', icon: '▤' },
-      { label: 'My Pieces',     path: '#',                   icon: '💍', disabled: true },
-      { label: 'Create Piece',  path: '#',                   icon: '＋', disabled: true },
-      { label: 'Linked Stones', path: '/stones',             icon: '💎' },
+      { label: 'Overview',      path: '/dashboard/jeweller', icon: LayoutDashboard },
+      { label: 'My Pieces',     path: '#',                   icon: Sparkles, disabled: true },
+      { label: 'Create Piece',  path: '#',                   icon: Plus, disabled: true },
+      { label: 'Linked Stones', path: '/stones',             icon: Gem },
     ],
   },
 
   CUTTER: {
     label: 'Cutter',
-    icon: '✂️',
-    color: '#1D4ED8',
-    colorHex: '1D4ED8',
-    colorLight: '#EFF6FF',
-    colorBorder: '#BFDBFE',
-    gradient: 'linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 50%, #2563EB 100%)',
-    description: 'Cutting & Processing',
+    icon: Scissors,
+    color: MONO_COLOR,
+    colorHex: MONO_HEX,
+    colorLight: MONO_LIGHT,
+    colorBorder: MONO_BORDER,
+    gradient: MONO_GRADIENT,
+    description: 'Cutting, Polishing & Splitting',
     navItems: [
-      { label: 'Overview',          path: '/dashboard/cutter', icon: '▤' },
-      { label: 'Processing Queue',  path: '#',                 icon: '📋', disabled: true },
-      { label: 'Cutting Events',    path: '#',                 icon: '✂️', disabled: true },
-      { label: 'Stone Splits',      path: '#',                 icon: '⚡', disabled: true },
+      { label: 'Overview',          path: '/dashboard/cutter', icon: LayoutDashboard },
+      { label: 'Processing Queue',  path: '#',                 icon: ClipboardList, disabled: true },
+      { label: 'Cutting Events',    path: '#',                 icon: Scissors, disabled: true },
+      { label: 'Stone Splits',      path: '#',                 icon: Zap, disabled: true },
     ],
   },
 
   RETAILER: {
     label: 'Retailer',
-    icon: '🏪',
-    color: '#059669',
-    colorHex: '059669',
-    colorLight: '#ECFDF5',
-    colorBorder: '#A7F3D0',
-    gradient: 'linear-gradient(135deg, #064E3B 0%, #059669 50%, #10B981 100%)',
-    description: 'Retail & Consumer',
+    icon: Store,
+    color: MONO_COLOR,
+    colorHex: MONO_HEX,
+    colorLight: MONO_LIGHT,
+    colorBorder: MONO_BORDER,
+    gradient: MONO_GRADIENT,
+    description: 'Consumer QR & Storytelling',
     navItems: [
-      { label: 'Overview',         path: '/dashboard/retailer', icon: '▤' },
-      { label: 'Listed Items',     path: '#',                   icon: '🏷️', disabled: true },
-      { label: 'QR Codes',         path: '#',                   icon: '📱', disabled: true },
-      { label: 'Consumer Preview', path: '#',                   icon: '👁️', disabled: true },
+      { label: 'Overview',         path: '/dashboard/retailer', icon: LayoutDashboard },
+      { label: 'Listed Items',     path: '#',                   icon: Store, disabled: true },
+      { label: 'QR Codes',         path: '#',                   icon: Smartphone, disabled: true },
+      { label: 'Consumer Preview', path: '#',                   icon: Eye, disabled: true },
     ],
   },
 
   TREATER: {
     label: 'Treater',
-    icon: '🧪',
-    color: '#6D28D9',
-    colorHex: '6D28D9',
-    colorLight: '#F5F3FF',
-    colorBorder: '#DDD6FE',
-    gradient: 'linear-gradient(135deg, #4C1D95 0%, #6D28D9 50%, #7C3AED 100%)',
-    description: 'Treatment Declaration',
+    icon: FlaskConical,
+    color: MONO_COLOR,
+    colorHex: MONO_HEX,
+    colorLight: MONO_LIGHT,
+    colorBorder: MONO_BORDER,
+    gradient: MONO_GRADIENT,
+    description: 'Treatment & Enhancement Disclosure',
     navItems: [
-      { label: 'Overview',          path: '/dashboard/treater', icon: '▤' },
-      { label: 'Treatment Queue',   path: '#',                  icon: '📋', disabled: true },
-      { label: 'Treatment Records', path: '#',                  icon: '📄', disabled: true },
-      { label: 'My Stones',         path: '/stones',            icon: '💎' },
+      { label: 'Overview',          path: '/dashboard/treater', icon: LayoutDashboard },
+      { label: 'Treatment Queue',   path: '#',                  icon: ClipboardList, disabled: true },
+      { label: 'Treatment Records', path: '#',                  icon: FileText, disabled: true },
+      { label: 'My Stones',         path: '/stones',            icon: Gem },
     ],
   },
 
   WATCHMAKER: {
     label: 'Watchmaker',
-    icon: '⌚',
-    color: '#374151',
-    colorHex: '374151',
-    colorLight: '#F3F4F6',
-    colorBorder: '#D1D5DB',
-    gradient: 'linear-gradient(135deg, #111827 0%, #374151 50%, #4B5563 100%)',
-    description: 'Watch Assembly',
+    icon: Watch,
+    color: MONO_COLOR,
+    colorHex: MONO_HEX,
+    colorLight: MONO_LIGHT,
+    colorBorder: MONO_BORDER,
+    gradient: MONO_GRADIENT,
+    description: 'Watch Component & Assembly Hub',
     navItems: [
-      { label: 'Overview',          path: '/dashboard/watchmaker', icon: '▤' },
-      { label: 'Component Library', path: '/stones',               icon: '🔧' },
-      { label: 'Assembled Watches', path: '#',                     icon: '⌚', disabled: true },
-      { label: 'Assembly Queue',    path: '#',                     icon: '📋', disabled: true },
+      { label: 'Overview',          path: '/dashboard/watchmaker', icon: LayoutDashboard },
+      { label: 'Component Library', path: '/stones',               icon: Wrench },
+      { label: 'Assembled Watches', path: '#',                     icon: Watch, disabled: true },
+      { label: 'Assembly Queue',    path: '#',                     icon: ClipboardList, disabled: true },
     ],
   },
 };

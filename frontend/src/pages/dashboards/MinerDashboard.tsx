@@ -13,6 +13,15 @@ import {
   ProvenanceTimeline,
   HeroBanner,
 } from "./DashboardComponents";
+import {
+  Gem,
+  Clock,
+  CheckCircle2,
+  Calendar,
+  Pickaxe,
+  ClipboardList,
+  Plus,
+} from "lucide-react";
 
 const CFG = ROLE_CONFIGS.MINER;
 
@@ -34,7 +43,7 @@ export default function MinerDashboard() {
     {
       label: "Stones Registered",
       value: stones.length,
-      icon: "💎",
+      icon: Gem,
       trend: "Total origin records",
     },
     {
@@ -42,13 +51,13 @@ export default function MinerDashboard() {
       value: stones.filter(
         (s) => !s.certificationStatus || s.certificationStatus === "PENDING"
       ).length,
-      icon: "⏳",
+      icon: Clock,
       trend: "Awaiting analysis",
     },
     {
       label: "Certified",
       value: stones.filter((s) => s.certificationStatus === "CERTIFIED").length,
-      icon: "✅",
+      icon: CheckCircle2,
       trend: "Lab verified",
     },
     {
@@ -58,14 +67,13 @@ export default function MinerDashboard() {
           s.createdAt &&
           new Date(s.createdAt).getMonth() === new Date().getMonth()
       ).length,
-      icon: "📅",
+      icon: Calendar,
       trend: "Registered this month",
     },
   ];
 
   return (
     <RoleDashboardLayout roleKey="MINER" approvedRoles={approvedRoles}>
-      {/* Hero */}
       <HeroBanner
         gradient={CFG.gradient}
         icon={CFG.icon}
@@ -76,7 +84,7 @@ export default function MinerDashboard() {
           <ActionButton
             id="register-stone-btn"
             label="Register New Stone"
-            icon="＋"
+            icon={Plus}
             color="#FFFFFF"
             onClick={() => navigate("/stones/new/info")}
             size="lg"
@@ -85,7 +93,6 @@ export default function MinerDashboard() {
       />
 
       <div style={{ padding: "32px 40px" }}>
-        {/* Stats grid */}
         <div
           style={{
             display: "grid",
@@ -95,21 +102,14 @@ export default function MinerDashboard() {
           }}
         >
           {stats.map((s) => (
-            <StatCard
-              key={s.label}
-              {...s}
-              color={CFG.color}
-              colorHex={CFG.colorHex}
-            />
+            <StatCard key={s.label} {...s} />
           ))}
         </div>
 
-        {/* Provenance position */}
         <div style={{ marginBottom: 32 }}>
           <ProvenanceTimeline currentRole="MINER" />
         </div>
 
-        {/* Main content + sidebar */}
         <div
           style={{
             display: "grid",
@@ -118,7 +118,6 @@ export default function MinerDashboard() {
             alignItems: "start",
           }}
         >
-          {/* Stone list */}
           <div>
             <SectionHeader
               title="My Registered Stones"
@@ -126,8 +125,7 @@ export default function MinerDashboard() {
               action={
                 <ActionButton
                   label="Register Stone"
-                  icon="＋"
-                  color={CFG.color}
+                  icon={Plus}
                   onClick={() => navigate("/stones/new/info")}
                   size="sm"
                 />
@@ -136,7 +134,7 @@ export default function MinerDashboard() {
             {loading ? (
               <p
                 style={{
-                  color: "#9CA3AF",
+                  color: "#71717A",
                   fontFamily: "var(--font-sans)",
                   fontSize: 14,
                 }}
@@ -145,14 +143,13 @@ export default function MinerDashboard() {
               </p>
             ) : stones.length === 0 ? (
               <EmptyState
-                icon="⛏️"
+                icon={Pickaxe}
                 title="No stones registered yet"
                 description="Register your first gemstone to start building provenance records on the GemTrace blockchain."
                 action={
                   <ActionButton
                     label="Register First Stone"
-                    icon="＋"
-                    color={CFG.color}
+                    icon={Plus}
                     onClick={() => navigate("/stones/new/info")}
                   />
                 }
@@ -162,20 +159,17 @@ export default function MinerDashboard() {
                 <StoneRow
                   key={stone.id}
                   stone={stone}
-                  accentColor={CFG.color}
                   onClick={() => navigate(`/stones/${stone.id}`)}
                 />
               ))
             )}
           </div>
 
-          {/* Right panel */}
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* Quick actions */}
             <div
               style={{
                 background: "#FFFFFF",
-                border: "1px solid #EBEBEB",
+                border: "1px solid #E4E4E7",
                 borderRadius: 12,
                 padding: "20px",
               }}
@@ -184,24 +178,21 @@ export default function MinerDashboard() {
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 <ActionButton
                   label="Register New Stone"
-                  icon="⛏️"
-                  color={CFG.color}
+                  icon={Pickaxe}
                   onClick={() => navigate("/stones/new/info")}
                 />
                 <ActionButton
                   label="View All Stones"
-                  icon="📋"
-                  color="#374151"
+                  icon={ClipboardList}
                   onClick={() => navigate("/stones")}
                 />
               </div>
             </div>
 
-            {/* Role info */}
             <div
               style={{
-                background: CFG.colorLight,
-                border: `1px solid ${CFG.colorBorder}`,
+                background: "#F4F4F5",
+                border: "1px solid #E4E4E7",
                 borderRadius: 12,
                 padding: "20px",
               }}
@@ -210,7 +201,7 @@ export default function MinerDashboard() {
                 style={{
                   fontSize: 12,
                   fontWeight: 700,
-                  color: CFG.color,
+                  color: "#18181B",
                   textTransform: "uppercase",
                   letterSpacing: "0.08em",
                   fontFamily: "var(--font-sans)",

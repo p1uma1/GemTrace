@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { ROLE_CONFIGS, ROLE_ROUTE_MAP } from "./roleConfig";
 import { roleRequestApi, participantApi } from "../../api/endpoints";
+import { Gem, LogOut, CheckCircle2, Clock, ArrowRight, AlertTriangle } from "lucide-react";
 
 export default function NoRoleDashboard() {
   const { user, logout } = useAuth();
@@ -63,16 +64,19 @@ export default function NoRoleDashboard() {
           borderBottom: "1px solid rgba(255,255,255,0.06)",
         }}
       >
-        <span
-          style={{
-            color: "#FFFFFF",
-            fontSize: 18,
-            fontWeight: 700,
-            fontFamily: "var(--font-serif)",
-          }}
-        >
-          💎 GemTrace
-        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <Gem size={18} color="#FFFFFF" />
+          <span
+            style={{
+              color: "#FFFFFF",
+              fontSize: 18,
+              fontWeight: 700,
+              fontFamily: "var(--font-serif)",
+            }}
+          >
+            GemTrace
+          </span>
+        </div>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <span
             style={{
@@ -87,6 +91,9 @@ export default function NoRoleDashboard() {
             id="logout-btn"
             onClick={logout}
             style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
               padding: "7px 16px",
               background: "rgba(255,255,255,0.07)",
               border: "1px solid rgba(255,255,255,0.12)",
@@ -98,6 +105,7 @@ export default function NoRoleDashboard() {
               fontFamily: "var(--font-sans)",
             }}
           >
+            <LogOut size={14} />
             Sign Out
           </button>
         </div>
@@ -120,8 +128,9 @@ export default function NoRoleDashboard() {
               justifyContent: "space-between",
             }}
           >
-            <div>
-              <strong>API Warning:</strong> {apiError}
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <AlertTriangle size={16} />
+              <span><strong>API Warning:</strong> {apiError}</span>
             </div>
             <button
               onClick={() => window.location.reload()}
@@ -142,8 +151,24 @@ export default function NoRoleDashboard() {
 
         {/* Header */}
         <div style={{ textAlign: "center", marginBottom: 48 }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>
-            {approvedRolesCount > 0 ? "✅" : "🎉"}
+          <div
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 16,
+              background: "#18181B",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              margin: "0 auto 16px",
+              color: "#FFFFFF",
+            }}
+          >
+            {approvedRolesCount > 0 ? (
+              <CheckCircle2 size={28} />
+            ) : (
+              <Clock size={28} />
+            )}
           </div>
           <h1
             style={{
@@ -202,6 +227,7 @@ export default function NoRoleDashboard() {
               const status = roleStatuses[key] || "REQUESTED";
               const isApproved = status === "APPROVED";
               const route = ROLE_ROUTE_MAP[key];
+              const RoleIcon = cfg.icon;
 
               return (
                 <div
@@ -211,7 +237,7 @@ export default function NoRoleDashboard() {
                   }}
                   style={{
                     background: "#FFFFFF",
-                    border: `1px solid ${isApproved ? cfg.color : "#EBEBEB"}`,
+                    border: `1px solid ${isApproved ? "#18181B" : "#EBEBEB"}`,
                     borderRadius: 12,
                     padding: "20px",
                     position: "relative",
@@ -238,38 +264,59 @@ export default function NoRoleDashboard() {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      marginBottom: 10,
+                      marginBottom: 12,
                     }}
                   >
-                    <div style={{ fontSize: 28 }}>{cfg.icon}</div>
+                    <div
+                      style={{
+                        width: 38,
+                        height: 38,
+                        borderRadius: 8,
+                        background: "#F4F4F5",
+                        border: "1px solid #E4E4E7",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#18181B",
+                      }}
+                    >
+                      <RoleIcon size={20} />
+                    </div>
                     {isApproved ? (
                       <span
                         style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
                           padding: "4px 10px",
-                          background: "#ECFDF5",
-                          border: "1px solid #A7F3D0",
+                          background: "#18181B",
+                          border: "1px solid #18181B",
                           borderRadius: 20,
                           fontSize: 11,
                           fontWeight: 700,
-                          color: "#065F46",
+                          color: "#FFFFFF",
                           fontFamily: "var(--font-sans)",
                         }}
                       >
-                        ✓ Approved
+                        <CheckCircle2 size={12} /> Approved
                       </span>
                     ) : (
                       <span
                         style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
                           padding: "4px 10px",
-                          background: "#FEF3C7",
+                          background: "#F4F4F5",
+                          border: "1px solid #E4E4E7",
                           borderRadius: 20,
                           fontSize: 11,
                           fontWeight: 700,
-                          color: "#92400E",
+                          color: "#52525B",
                           fontFamily: "var(--font-sans)",
                         }}
                       >
-                        ⏳ Pending
+                        <Clock size={12} /> Pending
                       </span>
                     )}
                   </div>
@@ -303,9 +350,13 @@ export default function NoRoleDashboard() {
                         navigate(route);
                       }}
                       style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 6,
                         width: "100%",
                         padding: "8px 0",
-                        background: cfg.color,
+                        background: "#18181B",
                         border: "none",
                         borderRadius: 6,
                         color: "#FFFFFF",
@@ -315,7 +366,7 @@ export default function NoRoleDashboard() {
                         fontFamily: "var(--font-sans)",
                       }}
                     >
-                      Open Dashboard →
+                      Open Dashboard <ArrowRight size={13} />
                     </button>
                   )}
                 </div>
