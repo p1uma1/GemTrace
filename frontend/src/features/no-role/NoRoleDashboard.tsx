@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
-import { ROLE_CONFIGS, ROLE_ROUTE_MAP } from "./roleConfig";
+import { ROLE_CONFIGS, ROLE_ROUTE_MAP } from "../shared-dashboard";
 import { roleRequestApi, participantApi } from "../../api/endpoints";
 import { Gem, LogOut, CheckCircle2, Clock, ArrowRight, AlertTriangle } from "lucide-react";
 

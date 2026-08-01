@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { roleRequestApi, participantApi } from "../../api/endpoints";
+import { roleRequestApi, participantApi } from "../../../api/endpoints";
 
 /**
  * Fetches the current participant's approved roles and returns them

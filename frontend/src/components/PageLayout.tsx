@@ -1,6 +1,5 @@
 import React from "react";
-import RoleDashboardLayout from "../pages/dashboards/RoleDashboardLayout";
-import { useApprovedRoles } from "../pages/dashboards/useApprovedRoles";
+import { RoleDashboardLayout, useApprovedRoles } from "../features/shared-dashboard";
 
 interface PageLayoutProps {
   children: React.ReactNode;

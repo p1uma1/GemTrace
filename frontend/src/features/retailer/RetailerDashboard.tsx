@@ -1,14 +1,14 @@
-import { useApprovedRoles } from "./useApprovedRoles";
-import { ROLE_CONFIGS } from "./roleConfig";
-import RoleDashboardLayout from "./RoleDashboardLayout";
 import {
+  useApprovedRoles,
+  ROLE_CONFIGS,
+  RoleDashboardLayout,
   StatCard,
   ActionButton,
   SectionHeader,
   ProvenanceTimeline,
   HeroBanner,
   ComingSoonBadge,
-} from "./DashboardComponents";
+} from "../shared-dashboard";
 import {
   Store,
   Smartphone,

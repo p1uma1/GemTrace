@@ -1,129 +1,78 @@
-# GemTrace — Phase 1
+# GemTrace — Gemstone Traceability Platform
 
-Gemstone traceability platform — authentication and participant management foundation.
+GemTrace is a decentralized supply chain traceability platform that provides verifiable origin, certification, and ownership tracking for precious gemstones from mine to market.
 
-## Quick Start
+---
 
-### 1. Start infrastructure
+## 🚀 Quick Start
+
+### 1. Start Infrastructure (Keycloak & Postgres)
 
 ```bash
 docker compose up -d
 ```
+- **Keycloak Admin**: [http://localhost:8080](http://localhost:8080) (`admin` / `admin`)
+- **PostgreSQL**: `localhost:5432`
 
-Keycloak → http://localhost:8080 (admin / admin)
-PostgreSQL → localhost:5432
-
-### 2. Backend
+### 2. Start Backend API
 
 ```bash
 cd backend
-cp .env.example .env
 npm install
 npm run migration:run
 npm run dev
 ```
+- **API Server**: [http://localhost:4000](http://localhost:4000)
 
-API → http://localhost:4000
-
-### 3. Frontend
+### 3. Start Frontend App
 
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
+- **Web App**: [http://localhost:5173](http://localhost:5173)
 
-UI → http://localhost:5173
+---
 
-### 4. Run tests
+## 🏛️ System Architecture
 
-```bash
-cd backend
-npm test
+### Modular Feature Architecture (`frontend/src/features/`)
+
+The application is structured into domain-driven modular subfolders, allowing developers to build individual role dashboards independently without affecting shared files:
+
+```
+src/features/
+├── shared-dashboard/    # Shared layout, components & hooks
+├── miner/               # Miner — Origin & Registration Hub
+├── gem-lab/             # Gem Lab — Scientific Certification Queue
+├── trader/              # Trader — Custody & Gem Store Marketplace
+├── jeweller/            # Jeweller — Jewellery Piece Assembly
+├── cutter/              # Cutter — Cutting, Polishing & Stone Splits
+├── retailer/            # Retailer — Consumer QR Code Storytelling
+├── treater/             # Treater — Enhancement & Treatment Disclosures
+├── watchmaker/          # Watchmaker — Timepiece Component Assembly
+└── no-role/             # Pending Role Approval Hub
 ```
 
 ---
 
-## Email Setup (Required — once per machine)
+## 🔑 Initial Admin Account
 
-Keycloak sends verification emails on registration. You need a Gmail App Password.
+| Email | Password | Role |
+| :--- | :--- | :--- |
+| `admin@gemtrace.io` | `Admin@1234` | **ADMIN** |
 
-### 1. Create a root `.env` file
+---
 
-```bash
-# In the project root (same folder as docker-compose.yml)
-cp backend/.env.example .env
-```
+## ✉️ Email Setup (Keycloak SMTP)
 
-Fill in your Gmail credentials in the root `.env`:
-
-```env
-SMTP_FROM=your.gmail@gmail.com
-SMTP_USERNAME=your.gmail@gmail.com
-SMTP_PASSWORD=your_16_char_app_password   # No spaces
-```
-
-> **How to get a Gmail App Password:**
-> 1. Enable 2-Step Verification: https://myaccount.google.com/security
-> 2. Generate App Password: https://myaccount.google.com/apppasswords
-
-### 2. Start infrastructure then run the SMTP setup script
+To configure Keycloak verification emails, set your Gmail App Password in `.env` and run:
 
 ```powershell
-docker compose up -d
+# Copy backend env template
+cp backend/.env.example .env
 
-# Wait ~30s for Keycloak to be ready, then:
+# Run Keycloak SMTP initialization script
 .\scripts\init-keycloak.ps1
 ```
-
-This injects the SMTP credentials into Keycloak via the Admin API.
-**Run this once on every new machine.** Safe to re-run.
-
----
-
-
-
-| Field    | Value                  |
-|----------|------------------------|
-| Email    | admin@gemtrace.io      |
-| Password | Admin@1234             |
-| Role     | ADMIN                  |
-
----
-
-## Key design decisions
-
-| Decision | Rationale |
-|----------|-----------|
-| Keycloak owns passwords | Backend never stores or sees credentials |
-| JWT validated via JWKS | RS256 public key fetched from Keycloak, cached |
-| Industry roles in PostgreSQL | Not in Keycloak JWT — never trusted from frontend |
-| AccountStatus state machine | Invalid transitions throw ValidationError |
-| ParticipantCode `PART-000001` | Human-readable, sequential, unique |
-| BlockchainIdentity entity | Placeholder for Ethereum/Cardano/Aptos in Phase 2 |
-
----
-
-## Page map
-
-| Route | Description | Guard |
-|-------|-------------|-------|
-| `/login` | Delegates to Keycloak | Public |
-| `/register` | Keycloak registration redirect | Public |
-| `/complete-profile` | Create domain profile | Authenticated |
-| `/application-status` | View status + role requests | Authenticated |
-| `/dashboard` | Participant dashboard | Authenticated |
-| `/admin/participants` | Pending participants list | ADMIN |
-| `/admin/participants/:id` | Review + approve/reject | ADMIN |
-| `/admin/role-requests` | Pending role requests | ADMIN |
-| `/access-denied` | 403 page | Public |
-
----
-
-## What is NOT implemented (Phase 2+)
-
-- Ethereum NFT gemstone passports
-- Cardano credentials / revocation
-- Aptos lifecycle events
-- File upload storage (EvidenceDocument has placeholder `storageKey`)
-- Keycloak role sync after admin approval (documented in realm-export.json comments)

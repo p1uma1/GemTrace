@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { roleRequestApi, participantApi } from "../../api/endpoints";
-import { ROLE_ROUTE_MAP } from "../dashboards/roleConfig";
+import { ROLE_ROUTE_MAP } from "../../features/shared-dashboard";
 
 /**
  * Smart dashboard router — detects the user's primary approved role

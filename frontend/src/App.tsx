@@ -38,17 +38,16 @@ import AddStoneStep5Preview from "./pages/stones/AddStoneStep5Preview";
 import StoneSuccessPage from "./pages/stones/StoneSuccessPage";
 import StoneDetailPage from "./pages/stones/StoneDetailPage";
 
-// Role-based dashboards
-import MinerDashboard from "./pages/dashboards/MinerDashboard";
-import GemLabDashboard from "./pages/dashboards/GemLabDashboard";
-import TraderDashboard from "./pages/dashboards/TraderDashboard";
-import JewellerDashboard from "./pages/dashboards/JewellerDashboard";
-import CutterDashboard from "./pages/dashboards/CutterDashboard";
-import RetailerDashboard from "./pages/dashboards/RetailerDashboard";
-import TreaterDashboard from "./pages/dashboards/TreaterDashboard";
-import WatchmakerDashboard from "./pages/dashboards/WatchmakerDashboard";
-import NoRoleDashboard from "./pages/dashboards/NoRoleDashboard";
-import MarketplacePage from "./pages/dashboards/MarketplacePage";
+// Modular Role Dashboards & Feature Domains
+import { MinerDashboard } from "./features/miner";
+import { GemLabDashboard } from "./features/gem-lab";
+import { TraderDashboard, MarketplacePage } from "./features/trader";
+import { JewellerDashboard } from "./features/jeweller";
+import { CutterDashboard } from "./features/cutter";
+import { RetailerDashboard } from "./features/retailer";
+import { TreaterDashboard } from "./features/treater";
+import { WatchmakerDashboard } from "./features/watchmaker";
+import { NoRoleDashboard } from "./features/no-role";
 
 export default function App() {
   return (

@@ -1,24 +1,18 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { gemstoneApi } from "../../api/endpoints";
-import { useApprovedRoles } from "./useApprovedRoles";
-import { ROLE_CONFIGS } from "./roleConfig";
-import RoleDashboardLayout from "./RoleDashboardLayout";
 import {
+  useApprovedRoles,
+  ROLE_CONFIGS,
+  RoleDashboardLayout,
   StatCard,
   ActionButton,
   SectionHeader,
   ProvenanceTimeline,
   HeroBanner,
   ComingSoonBadge,
-} from "./DashboardComponents";
-import {
-  Sparkles,
-  Gem,
-  FileEdit,
-  CheckCircle2,
-  Plus,
-} from "lucide-react";
+} from "../shared-dashboard";
+import { Sparkles, Gem, FileEdit, CheckCircle2, Plus } from "lucide-react";
 import toast from "react-hot-toast";
 
 const CFG = ROLE_CONFIGS.JEWELLER;

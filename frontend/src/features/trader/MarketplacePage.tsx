@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { gemstoneApi } from "../../api/endpoints";
 import { useAuth } from "../../auth/AuthContext";
-import { ROLE_CONFIGS } from "./roleConfig";
-import { SectionHeader } from "./DashboardComponents";
+import { ROLE_CONFIGS, SectionHeader } from "../shared-dashboard";
 import { Gem, Store, ArrowLeft, Search, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
 

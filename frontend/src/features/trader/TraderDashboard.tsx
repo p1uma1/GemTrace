@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { gemstoneApi } from "../../api/endpoints";
-import { useApprovedRoles } from "./useApprovedRoles";
-import { ROLE_CONFIGS } from "./roleConfig";
-import RoleDashboardLayout from "./RoleDashboardLayout";
 import {
+  useApprovedRoles,
+  ROLE_CONFIGS,
+  RoleDashboardLayout,
   StatCard,
   ActionButton,
   SectionHeader,
@@ -12,7 +12,7 @@ import {
   StoneRow,
   ProvenanceTimeline,
   HeroBanner,
-} from "./DashboardComponents";
+} from "../shared-dashboard";
 import {
   Briefcase,
   Store,

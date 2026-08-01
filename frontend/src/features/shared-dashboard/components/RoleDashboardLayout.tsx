@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useAuth } from "../../auth/AuthContext";
-import { ROLE_CONFIGS, ROLE_ROUTE_MAP } from "./roleConfig";
+import { useAuth } from "../../../auth/AuthContext";
+import { ROLE_CONFIGS, ROLE_ROUTE_MAP } from "../config/roleConfig";
 import { Gem, LogOut } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -355,5 +355,3 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
     </div>
   );
 }
-
-
