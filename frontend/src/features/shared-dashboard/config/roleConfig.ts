@@ -1,5 +1,5 @@
 // ================================================================
-// GemTrace — Role Configuration (Clean & Working Navigation)
+// GemTrace — Role Configuration (Strictly Relevant Navigation Tabs)
 // Central registry for all role UI themes, nav items, and metadata
 // ================================================================
 
@@ -16,6 +16,9 @@ import {
   Gem,
   Plus,
   Briefcase,
+  MessageSquare,
+  FileCheck2,
+  Wrench,
   LucideIcon,
 } from "lucide-react";
 
@@ -70,6 +73,7 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
       { label: 'My Stones',       path: '/stones',              icon: Gem },
       { label: 'Register Stone',  path: '/stones/new/info',     icon: Plus },
       { label: 'Gem Store',       path: '/marketplace',         icon: Store },
+      { label: 'Messages',        path: '/messages',            icon: MessageSquare },
     ],
   },
 
@@ -83,9 +87,9 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     gradient: MONO_GRADIENT,
     description: 'Certification & Scientific Analysis',
     navItems: [
-      { label: 'Overview',   path: '/dashboard/gem-lab', icon: LayoutDashboard },
-      { label: 'My Stones',  path: '/stones',            icon: Gem },
-      { label: 'Gem Store',  path: '/marketplace',       icon: Store },
+      { label: 'Overview',       path: '/dashboard/gem-lab', icon: LayoutDashboard },
+      { label: 'Certifications', path: '/stones',            icon: FileCheck2 },
+      { label: 'Messages',       path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -99,9 +103,10 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     gradient: MONO_GRADIENT,
     description: 'Trading & Custody Management',
     navItems: [
-      { label: 'Overview',         path: '/dashboard/trader', icon: LayoutDashboard },
-      { label: 'Gem Store',        path: '/marketplace',      icon: Store },
-      { label: 'My Portfolio',     path: '/stones',           icon: Briefcase },
+      { label: 'Overview',     path: '/dashboard/trader', icon: LayoutDashboard },
+      { label: 'Gem Store',    path: '/marketplace',      icon: Store },
+      { label: 'My Portfolio', path: '/stones',           icon: Briefcase },
+      { label: 'Messages',     path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -118,6 +123,7 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
       { label: 'Overview',      path: '/dashboard/jeweller', icon: LayoutDashboard },
       { label: 'Linked Stones', path: '/stones',             icon: Gem },
       { label: 'Gem Store',     path: '/marketplace',        icon: Store },
+      { label: 'Messages',      path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -131,9 +137,9 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     gradient: MONO_GRADIENT,
     description: 'Cutting, Polishing & Splitting',
     navItems: [
-      { label: 'Overview',  path: '/dashboard/cutter', icon: LayoutDashboard },
-      { label: 'My Stones', path: '/stones',           icon: Gem },
-      { label: 'Gem Store', path: '/marketplace',      icon: Store },
+      { label: 'Overview',          path: '/dashboard/cutter', icon: LayoutDashboard },
+      { label: 'Stone Processing',  path: '/stones',           icon: Scissors },
+      { label: 'Messages',          path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -147,9 +153,9 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     gradient: MONO_GRADIENT,
     description: 'Consumer QR & Storytelling',
     navItems: [
-      { label: 'Overview',  path: '/dashboard/retailer', icon: LayoutDashboard },
-      { label: 'Gem Store', path: '/marketplace',        icon: Store },
-      { label: 'My Stones', path: '/stones',             icon: Gem },
+      { label: 'Overview',   path: '/dashboard/retailer', icon: LayoutDashboard },
+      { label: 'Gem Store',  path: '/marketplace',        icon: Store },
+      { label: 'Messages',   path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -163,9 +169,9 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     gradient: MONO_GRADIENT,
     description: 'Treatment & Enhancement Disclosure',
     navItems: [
-      { label: 'Overview',  path: '/dashboard/treater', icon: LayoutDashboard },
-      { label: 'My Stones', path: '/stones',            icon: Gem },
-      { label: 'Gem Store', path: '/marketplace',       icon: Store },
+      { label: 'Overview',       path: '/dashboard/treater', icon: LayoutDashboard },
+      { label: 'Treatments',     path: '/stones',            icon: FlaskConical },
+      { label: 'Messages',       path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -180,8 +186,8 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     description: 'Watch Component & Assembly Hub',
     navItems: [
       { label: 'Overview',          path: '/dashboard/watchmaker', icon: LayoutDashboard },
-      { label: 'Component Library', path: '/stones',               icon: Gem },
-      { label: 'Gem Store',         path: '/marketplace',          icon: Store },
+      { label: 'Component Library', path: '/stones',               icon: Wrench },
+      { label: 'Messages',          path: '/messages',            icon: MessageSquare },
     ],
   },
 };

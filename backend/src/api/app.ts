@@ -10,6 +10,7 @@ import organizationRoutes from "./routes/organization.routes";
 import adminRoutes from "./routes/admin.routes";
 import gemstoneRoutes from "./routes/gemstone.routes";
 import evidenceRoutes from "./routes/evidence.routes";
+import messageRoutes from "./routes/message.routes";
 
 dotenv.config();
 
@@ -28,6 +29,7 @@ app.use("/api/organizations", organizationRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/gemstones", gemstoneRoutes);
 app.use("/api/evidence", evidenceRoutes);
+app.use("/api/messages", messageRoutes);
 
 // Global error handler (must be last)
 app.use(errorHandler);

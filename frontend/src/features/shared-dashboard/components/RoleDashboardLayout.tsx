@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../auth/AuthContext";
 import { ROLE_CONFIGS, ROLE_ROUTE_MAP } from "../config/roleConfig";
@@ -20,6 +20,12 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
   const navigate = useNavigate();
   const location = useLocation();
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  useEffect(() => {
+    if (roleKey) {
+      localStorage.setItem("activeRole", roleKey);
+    }
+  }, [roleKey]);
 
   const config = ROLE_CONFIGS[roleKey];
   if (!config) return null;
@@ -187,7 +193,8 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
             const isActive =
               (location.pathname === item.path && item.path !== "#") ||
               (item.path === "/stones" && location.pathname.startsWith("/stones")) ||
-              (item.path === "/marketplace" && location.pathname.startsWith("/marketplace"));
+              (item.path === "/marketplace" && location.pathname.startsWith("/marketplace")) ||
+              (item.path === "/messages" && location.pathname.startsWith("/messages"));
             const ItemIcon = item.icon;
 
             return (
@@ -265,7 +272,10 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
               return (
                 <button
                   key={role}
-                  onClick={() => navigate(ROLE_ROUTE_MAP[role] || "/dashboard")}
+                  onClick={() => {
+                    localStorage.setItem("activeRole", role);
+                    navigate(ROLE_ROUTE_MAP[role] || "/dashboard");
+                  }}
                   style={{
                     display: "flex",
                     alignItems: "center",

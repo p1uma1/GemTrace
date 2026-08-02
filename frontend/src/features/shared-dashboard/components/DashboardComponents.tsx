@@ -1,14 +1,6 @@
 import React from "react";
-import toast from "react-hot-toast";
 import {
   Gem,
-  Pickaxe,
-  Scissors,
-  FlaskConical,
-  Microscope,
-  Handshake,
-  Sparkles,
-  Store,
   Clock,
   LucideIcon,
 } from "lucide-react";

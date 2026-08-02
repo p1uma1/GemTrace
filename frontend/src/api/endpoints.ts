@@ -47,6 +47,19 @@ export const gemstoneApi = {
     api.post(`/gemstones/${id}/transfer-confirm`),
 };
 
+export const messageApi = {
+  send: (data: { gemstoneId?: string; receiverEmail?: string; receiverRole?: string; senderRole?: string; content: string; offerAmount?: number; offerCurrency?: string }) =>
+    api.post("/messages", data),
+  getAll: () =>
+    api.get("/messages"),
+  markRead: (id: string) =>
+    api.patch(`/messages/${id}/read`),
+  acceptOffer: (id: string) =>
+    api.post(`/messages/${id}/accept-offer`),
+  declineOffer: (id: string) =>
+    api.post(`/messages/${id}/decline-offer`),
+};
+
 export const adminApi = {
   getPendingParticipants: () => api.get("/admin/participants/pending"),
   getParticipant: (id: string) => api.get(`/admin/participants/${id}`),

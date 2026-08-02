@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { gemstoneApi } from "../../api/endpoints";
+import { gemstoneApi, messageApi } from "../../api/endpoints";
 import {
   useApprovedRoles,
   RoleDashboardLayout,
@@ -11,10 +11,11 @@ import {
   Pickaxe,
   Plus,
   Store,
-  Tag,
   Send,
   X,
   RotateCcw,
+  MessageSquare,
+  CheckCircle,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -22,6 +23,7 @@ export default function MinerDashboard() {
   const navigate = useNavigate();
   const { approvedRoles } = useApprovedRoles();
   const [stones, setStones] = useState<any[]>([]);
+  const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Listing Modal State
@@ -44,8 +46,16 @@ export default function MinerDashboard() {
       .finally(() => setLoading(false));
   };
 
+  const fetchMessages = () => {
+    messageApi
+      .getAll()
+      .then((res) => setMessages(res.data ?? []))
+      .catch(() => setMessages([]));
+  };
+
   useEffect(() => {
     fetchStones();
+    fetchMessages();
   }, []);
 
   const handleListForSale = async (e: React.FormEvent) => {
@@ -106,6 +116,17 @@ export default function MinerDashboard() {
     }
   };
 
+  const handleMarkRead = async (messageId: string) => {
+    try {
+      await messageApi.markRead(messageId);
+      fetchMessages();
+    } catch (err) {
+      console.error("Failed to mark message read:", err);
+    }
+  };
+
+  const unreadCount = messages.filter((m) => m.status === "UNREAD").length;
+
   return (
     <RoleDashboardLayout roleKey="MINER" approvedRoles={approvedRoles}>
       <div style={{ maxWidth: 960, margin: "0 auto", padding: "40px 24px" }}>
@@ -141,7 +162,7 @@ export default function MinerDashboard() {
                 fontFamily: "var(--font-sans)",
               }}
             >
-              Manage rough stone registrations, market listings, and trader transfers.
+              Manage rough stone registrations, market listings, trader transfers, and inquiries.
             </p>
           </div>
 
@@ -165,6 +186,71 @@ export default function MinerDashboard() {
             <Plus size={16} /> Register New Stone
           </button>
         </div>
+
+        {/* ── Messages & Inquiries Section ── */}
+        {messages.length > 0 && (
+          <div style={{ marginBottom: 36 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+              <MessageSquare size={18} color="#18181B" />
+              <h2 style={{ fontSize: 15, fontWeight: 700, color: "#09090B", margin: 0, fontFamily: "var(--font-sans)" }}>
+                Inquiries & Trader Messages ({messages.length})
+              </h2>
+              {unreadCount > 0 && (
+                <span style={{ fontSize: 11, fontWeight: 700, background: "#18181B", color: "#FFF", padding: "2px 8px", borderRadius: 10 }}>
+                  {unreadCount} New
+                </span>
+              )}
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  style={{
+                    padding: "14px 18px",
+                    background: msg.status === "UNREAD" ? "#F4F4F5" : "#FFFFFF",
+                    border: `1px solid ${msg.status === "UNREAD" ? "#18181B" : "#E4E4E7"}`,
+                    borderRadius: 10,
+                    boxShadow: "0 1px 3px rgba(0,0,0,0.02)",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#09090B" }}>
+                      From: {msg.senderName || msg.senderEmail} {msg.gemstone ? `(Re: ${msg.gemstone.gemSpecies || 'Stone'})` : ""}
+                    </div>
+                    <div style={{ fontSize: 11, color: "#71717A" }}>
+                      {new Date(msg.createdAt).toLocaleDateString()}
+                    </div>
+                  </div>
+
+                  <p style={{ fontSize: 13, color: "#374151", margin: "0 0 10px", lineHeight: 1.5 }}>
+                    "{msg.content}"
+                  </p>
+
+                  {msg.status === "UNREAD" && (
+                    <button
+                      onClick={() => handleMarkRead(msg.id)}
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                        color: "#18181B",
+                        background: "none",
+                        border: "none",
+                        cursor: "pointer",
+                        padding: 0,
+                      }}
+                    >
+                      <CheckCircle size={13} /> Mark as read
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Minimal Stone List */}
         <div>

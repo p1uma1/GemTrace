@@ -1,5 +1,4 @@
-import React from "react";
-import { RoleDashboardLayout, useApprovedRoles } from "../features/shared-dashboard";
+import { RoleDashboardLayout, useActiveRole } from "../features/shared-dashboard";
 import { useAuth } from "../auth/AuthContext";
 
 interface PageLayoutProps {
@@ -15,8 +14,7 @@ export default function PageLayout({
   maxWidth = "var(--container-lg)",
 }: PageLayoutProps) {
   const { isAuthenticated } = useAuth();
-  const { approvedRoles, loading } = useApprovedRoles();
-  const primaryRole = approvedRoles[0] || "MINER";
+  const { activeRole, approvedRoles, loading } = useActiveRole();
 
   // Public / Unauthenticated pages (Landing, Login, Register, Access Denied) — NO SIDEBAR
   if (!isAuthenticated) {
@@ -65,8 +63,8 @@ export default function PageLayout({
   // Authenticated pages — render inside RoleDashboardLayout with sidebar
   return (
     <RoleDashboardLayout
-      roleKey={primaryRole}
-      approvedRoles={approvedRoles.length > 0 ? approvedRoles : [primaryRole]}
+      roleKey={activeRole}
+      approvedRoles={approvedRoles.length > 0 ? approvedRoles : [activeRole]}
     >
       <div
         style={{
