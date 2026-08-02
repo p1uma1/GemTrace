@@ -135,6 +135,26 @@ export class Gemstone {
   @Column({ name: "mining_period", nullable: true })
   miningPeriod?: string;
 
+  // ----- Marketplace Listing Information -----
+  @Column({ name: "is_listed", default: false })
+  isListed!: boolean;
+
+  @Column({ type: "decimal", precision: 12, scale: 2, name: "price_amount", nullable: true })
+  priceAmount?: number;
+
+  @Column({ name: "price_currency", default: "USD", nullable: true })
+  priceCurrency?: string;
+
+  @Column({ name: "listed_at", type: "timestamp", nullable: true })
+  listedAt?: Date;
+
+  // ----- Transfer Information -----
+  @Column({ name: "pending_transfer_email", nullable: true })
+  pendingTransferEmail?: string;
+
+  @Column({ name: "transfer_status", default: "NONE", nullable: true })
+  transferStatus?: string;
+
   @CreateDateColumn({ name: "created_at" })
   createdAt!: Date;
 

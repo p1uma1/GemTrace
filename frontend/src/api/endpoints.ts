@@ -37,6 +37,14 @@ export const gemstoneApi = {
   create: (data: unknown) => api.post("/gemstones", data),
   getAll: () => api.get("/gemstones"),
   getById: (id: string) => api.get(`/gemstones/${id}`),
+  listForSale: (id: string, data: { priceAmount: number; priceCurrency?: string }) =>
+    api.patch(`/gemstones/${id}/list`, data),
+  initiateTransfer: (id: string, traderEmail: string) =>
+    api.post(`/gemstones/${id}/transfer-initiate`, { traderEmail }),
+  cancelTransfer: (id: string) =>
+    api.post(`/gemstones/${id}/transfer-cancel`),
+  confirmTransfer: (id: string) =>
+    api.post(`/gemstones/${id}/transfer-confirm`),
 };
 
 export const adminApi = {
