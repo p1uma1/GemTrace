@@ -73,7 +73,7 @@ export default function ApplicationStatusPage() {
   const isMoreInfoRequired = profile?.accountStatus === "MORE_INFORMATION_REQUIRED";
 
   return (
-    <PageLayout maxWidth="var(--container-md)">
+    <PageLayout maxWidth="var(--container-md)" hideSidebar>
       {/* Page header */}
       <div style={styles.header}>
         <h1 style={styles.title}>Application Status</h1>

@@ -190,11 +190,22 @@ export default function RoleDashboardLayout({ roleKey, approvedRoles, children }
         {/* Navigation Items */}
         <nav style={{ padding: "10px 8px", flex: 1 }}>
           {config.navItems.map((item) => {
-            const isActive =
-              (location.pathname === item.path && item.path !== "#") ||
-              (item.path === "/stones" && location.pathname.startsWith("/stones")) ||
-              (item.path === "/marketplace" && location.pathname.startsWith("/marketplace")) ||
-              (item.path === "/messages" && location.pathname.startsWith("/messages"));
+            const isStonesNew = location.pathname.startsWith("/stones/new");
+            let isActive = false;
+
+            if (item.path === "/stones/new/info") {
+              isActive = isStonesNew;
+            } else if (item.path === "/stones") {
+              isActive =
+                (location.pathname === "/stones" || (location.pathname.startsWith("/stones/") && !isStonesNew));
+            } else if (item.path === "/marketplace") {
+              isActive = location.pathname.startsWith("/marketplace");
+            } else if (item.path === "/messages") {
+              isActive = location.pathname.startsWith("/messages");
+            } else {
+              isActive = location.pathname === item.path && item.path !== "#";
+            }
+
             const ItemIcon = item.icon;
 
             return (

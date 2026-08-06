@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import OnboardingLayout from "./OnboardingLayout";
 import { INDUSTRY_ROLES } from "../../components/RoleCard";
-import { PrimaryButton, inputStyle, selectStyle, FormField } from "../../components/FormField";
+import { PrimaryButton, selectStyle, FormField } from "../../components/FormField";
 import api from "../../api/client";
 
 const DOC_TYPES = [

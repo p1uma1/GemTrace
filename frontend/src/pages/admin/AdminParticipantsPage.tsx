@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { adminApi } from "../../api/endpoints";
-import toast from "react-hot-toast";
 
 export default function AdminParticipantsPage() {
   const [participants, setParticipants] = useState<any[]>([]);
