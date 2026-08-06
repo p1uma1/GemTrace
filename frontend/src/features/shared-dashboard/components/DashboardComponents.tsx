@@ -1,14 +1,6 @@
 import React from "react";
-import toast from "react-hot-toast";
 import {
   Gem,
-  Pickaxe,
-  Scissors,
-  FlaskConical,
-  Microscope,
-  Handshake,
-  Sparkles,
-  Store,
   Clock,
   LucideIcon,
 } from "lucide-react";
@@ -143,7 +135,7 @@ export function ActionButton({
   return (
     <button
       id={id}
-      onClick={disabled ? () => toast("Feature coming soon!", { icon: "🚧" }) : onClick}
+      onClick={onClick}
       style={{
         display: "inline-flex",
         alignItems: "center",
@@ -395,108 +387,11 @@ export function StoneRow({ stone, onClick }: StoneRowProps) {
   );
 }
 
-// ── Supply Chain Timeline (Monochrome Lucide Icons) ─────────────────────────
-interface TimelineStep {
-  role: string;
-  icon: LucideIcon;
-  label: string;
-}
 
-interface ProvenanceTimelineProps {
-  currentRole: string;
-}
 
-const SUPPLY_CHAIN_STEPS: TimelineStep[] = [
-  { role: "MINER",      icon: Pickaxe,      label: "Mined" },
-  { role: "CUTTER",     icon: Scissors,     label: "Cut" },
-  { role: "TREATER",    icon: FlaskConical, label: "Treated" },
-  { role: "GEM_LAB",   icon: Microscope,   label: "Certified" },
-  { role: "TRADER",    icon: Handshake,    label: "Traded" },
-  { role: "JEWELLER",  icon: Sparkles,     label: "Set" },
-  { role: "RETAILER",  icon: Store,        label: "Retail" },
-];
 
-export function ProvenanceTimeline({ currentRole }: ProvenanceTimelineProps) {
-  const currentIdx = SUPPLY_CHAIN_STEPS.findIndex((s) => s.role === currentRole);
 
-  return (
-    <div
-      style={{
-        background: "#FFFFFF",
-        border: "1px solid #E4E4E7",
-        borderRadius: 12,
-        padding: "20px 24px",
-      }}
-    >
-      <div
-        style={{
-          fontSize: 11,
-          fontWeight: 700,
-          color: "#71717A",
-          textTransform: "uppercase",
-          letterSpacing: "0.08em",
-          fontFamily: "var(--font-sans)",
-          marginBottom: 16,
-        }}
-      >
-        Supply Chain Position
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 0, overflowX: "auto" }}>
-        {SUPPLY_CHAIN_STEPS.map((step, idx) => {
-          const isCurrent = step.role === currentRole;
-          const isPast = idx < currentIdx;
 
-          return (
-            <React.Fragment key={step.role}>
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, minWidth: 60 }}>
-                <div
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: "50%",
-                    background: isCurrent ? "#18181B" : isPast ? "#27272A" : "#F4F4F5",
-                    border: isCurrent ? "2px solid #09090B" : "2px solid #E4E4E7",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: isCurrent || isPast ? "#FFFFFF" : "#71717A",
-                    transition: "all 200ms ease",
-                    boxShadow: isCurrent ? "0 0 0 4px rgba(24, 24, 27, 0.15)" : "none",
-                  }}
-                >
-                  {renderLucideIcon(step.icon, 16)}
-                </div>
-                <span
-                  style={{
-                    fontSize: 10,
-                    fontWeight: isCurrent ? 700 : 500,
-                    color: isCurrent ? "#09090B" : isPast ? "#27272A" : "#A1A1AA",
-                    fontFamily: "var(--font-sans)",
-                    textAlign: "center",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {step.label}
-                </span>
-              </div>
-              {idx < SUPPLY_CHAIN_STEPS.length - 1 && (
-                <div
-                  style={{
-                    flex: 1,
-                    height: 2,
-                    background: idx < currentIdx ? "#27272A" : "#E4E4E7",
-                    margin: "0 4px",
-                    marginBottom: 22,
-                  }}
-                />
-              )}
-            </React.Fragment>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 // ── Hero Banner (Luxury Greyscale with Lucide Icon) ─────────────────────────
 interface HeroBannerProps {

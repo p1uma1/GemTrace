@@ -37,6 +37,27 @@ export const gemstoneApi = {
   create: (data: unknown) => api.post("/gemstones", data),
   getAll: () => api.get("/gemstones"),
   getById: (id: string) => api.get(`/gemstones/${id}`),
+  listForSale: (id: string, data: { priceAmount: number; priceCurrency?: string }) =>
+    api.patch(`/gemstones/${id}/list`, data),
+  initiateTransfer: (id: string, traderEmail: string) =>
+    api.post(`/gemstones/${id}/transfer-initiate`, { traderEmail }),
+  cancelTransfer: (id: string) =>
+    api.post(`/gemstones/${id}/transfer-cancel`),
+  confirmTransfer: (id: string) =>
+    api.post(`/gemstones/${id}/transfer-confirm`),
+};
+
+export const messageApi = {
+  send: (data: { gemstoneId?: string; receiverEmail?: string; receiverRole?: string; senderRole?: string; content: string; offerAmount?: number; offerCurrency?: string }) =>
+    api.post("/messages", data),
+  getAll: () =>
+    api.get("/messages"),
+  markRead: (id: string) =>
+    api.patch(`/messages/${id}/read`),
+  acceptOffer: (id: string) =>
+    api.post(`/messages/${id}/accept-offer`),
+  declineOffer: (id: string) =>
+    api.post(`/messages/${id}/decline-offer`),
 };
 
 export const adminApi = {

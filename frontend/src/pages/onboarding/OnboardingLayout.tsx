@@ -32,7 +32,7 @@ export default function OnboardingLayout({
   const navigate = useNavigate();
 
   return (
-    <PageLayout maxWidth="var(--container-lg)">
+    <PageLayout maxWidth="var(--container-lg)" hideSidebar>
       {/* Step indicator */}
       <StepIndicator steps={ONBOARDING_STEPS} currentStep={currentStep} />
 

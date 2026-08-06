@@ -3,34 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { gemstoneApi } from "../../api/endpoints";
 import {
   useApprovedRoles,
-  ROLE_CONFIGS,
   RoleDashboardLayout,
-  StatCard,
-  ActionButton,
-  SectionHeader,
+  EmptyState,
   StoneRow,
-  ProvenanceTimeline,
-  HeroBanner,
-  ComingSoonBadge,
 } from "../shared-dashboard";
-import {
-  Clock,
-  FileText,
-  CheckCircle2,
-  Zap,
-  Microscope,
-  Upload,
-  Gem,
-} from "lucide-react";
-import toast from "react-hot-toast";
-
-const CFG = ROLE_CONFIGS.GEM_LAB;
-
-const MOCK_QUEUE = [
-  { id: "q1", gemType: "Ruby", origin: "Mogok, Myanmar", weight: 3.42, status: "PENDING", createdAt: "2026-07-28T10:00:00Z" },
-  { id: "q2", gemType: "Sapphire", origin: "Kashmir, India", weight: 7.1, status: "PENDING", createdAt: "2026-07-29T09:00:00Z" },
-  { id: "q3", gemType: "Emerald", origin: "Muzo, Colombia", weight: 5.8, status: "PENDING", createdAt: "2026-07-30T14:30:00Z" },
-];
+import { Gem } from "lucide-react";
 
 export default function GemLabDashboard() {
   const navigate = useNavigate();
@@ -46,89 +23,59 @@ export default function GemLabDashboard() {
       .finally(() => setLoading(false));
   }, []);
 
-  const stats = [
-    { label: "Awaiting Analysis", value: MOCK_QUEUE.length, icon: Clock, trend: "Stones in queue" },
-    { label: "Reports Issued", value: 18, icon: FileText, trend: "All time" },
-    { label: "Certified This Month", value: 6, icon: CheckCircle2, trend: "July 2026" },
-    { label: "Avg Turnaround", value: "3.2d", icon: Zap, trend: "Days per stone" },
-  ];
-
   return (
     <RoleDashboardLayout roleKey="GEM_LAB" approvedRoles={approvedRoles}>
-      <HeroBanner
-        gradient={CFG.gradient}
-        icon={CFG.icon}
-        label="Gem Lab Dashboard"
-        greeting="Certification & Analysis Center"
-        description="Perform scientific analysis on submitted stones, issue trusted lab reports, and certify gemstone origins using spectroscopic fingerprinting."
-        primaryAction={
-          <ActionButton
-            id="issue-report-btn"
-            label="Issue Lab Report"
-            icon={FileText}
-            onClick={() => toast("Lab report issuance coming soon!", { icon: "🚧" })}
-            size="lg"
-          />
-        }
-      />
-
-      <div style={{ padding: "32px 40px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 16, marginBottom: 36 }}>
-          {stats.map((s) => (
-            <StatCard key={s.label} {...s} />
-          ))}
-        </div>
-
-        <div style={{ marginBottom: 32 }}>
-          <ProvenanceTimeline currentRole="GEM_LAB" />
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 24, alignItems: "start" }}>
+      <div style={{ maxWidth: 960, margin: "0 auto", padding: "40px 24px" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: 32,
+            paddingBottom: 20,
+            borderBottom: "1px solid #E4E4E7",
+          }}
+        >
           <div>
-            <SectionHeader
-              title="Certification Queue"
-              subtitle="Stones awaiting lab analysis"
-              action={<ComingSoonBadge />}
+            <h1
+              style={{
+                fontSize: 22,
+                fontWeight: 700,
+                color: "#09090B",
+                margin: 0,
+                fontFamily: "var(--font-serif)",
+              }}
+            >
+              Gem Lab Dashboard
+            </h1>
+            <p style={{ fontSize: 13, color: "#71717A", margin: "4px 0 0", fontFamily: "var(--font-sans)" }}>
+              Scientific analysis & gemstone certification records.
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <h2 style={{ fontSize: 15, fontWeight: 700, color: "#09090B", margin: "0 0 16px", fontFamily: "var(--font-sans)" }}>
+            Registered Gemstones ({stones.length})
+          </h2>
+
+          {loading ? (
+            <p style={{ color: "#71717A", fontFamily: "var(--font-sans)", fontSize: 14 }}>Loading stones...</p>
+          ) : stones.length === 0 ? (
+            <EmptyState
+              icon={Gem}
+              title="No gemstones found"
+              description="Registered gemstones will appear here for lab analysis."
             />
-            {MOCK_QUEUE.map((stone) => (
+          ) : (
+            stones.map((stone) => (
               <StoneRow
                 key={stone.id}
                 stone={stone}
-                onClick={() => toast("Lab analysis workflow coming soon!", { icon: "🔬" })}
+                onClick={() => navigate(`/stones/${stone.id}`)}
               />
-            ))}
-
-            <div style={{ marginTop: 24 }}>
-              <SectionHeader title="All Registered Stones" subtitle="Stones available for analysis" />
-              {loading ? (
-                <p style={{ color: "#71717A", fontFamily: "var(--font-sans)", fontSize: 14 }}>Loading...</p>
-              ) : (
-                stones.slice(0, 5).map((stone) => (
-                  <StoneRow key={stone.id} stone={stone} onClick={() => navigate(`/stones/${stone.id}`)} />
-                ))
-              )}
-            </div>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <div style={{ background: "#FFFFFF", border: "1px solid #E4E4E7", borderRadius: 12, padding: "20px" }}>
-              <SectionHeader title="Analysis Tools" />
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <ActionButton label="Spectroscopic Analysis" icon={Microscope} onClick={() => toast("Coming soon!", { icon: "🚧" })} />
-                <ActionButton label="Upload Lab Report" icon={Upload} onClick={() => toast("Coming soon!", { icon: "🚧" })} />
-                <ActionButton label="View All Stones" icon={Gem} onClick={() => navigate("/stones")} />
-              </div>
-            </div>
-
-            <div style={{ background: "#F4F4F5", border: "1px solid #E4E4E7", borderRadius: 12, padding: "20px" }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: "#18181B", textTransform: "uppercase", letterSpacing: "0.08em", fontFamily: "var(--font-sans)", marginBottom: 10 }}>
-                Your Role
-              </div>
-              <p style={{ fontSize: 13, color: "#374151", fontFamily: "var(--font-sans)", lineHeight: 1.6, margin: 0 }}>
-                As a <strong>Gem Lab</strong>, you provide the trusted third-party verification that gives buyers confidence. Your lab reports are cryptographically linked to each stone's permanent blockchain record.
-              </p>
-            </div>
-          </div>
+            ))
+          )}
         </div>
       </div>
     </RoleDashboardLayout>

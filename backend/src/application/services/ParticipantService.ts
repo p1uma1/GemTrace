@@ -157,6 +157,20 @@ export class ParticipantService {
     this.transition(participant, AccountStatus.APPROVED);
     const updated = await this.repo.save(participant);
 
+    // Automatically approve all requested roles when account is approved
+    const roleRequests = await this.roleRequestRepo.find({
+      where: { participantId: participant.id },
+    });
+    for (const req of roleRequests) {
+      if (req.status === RoleRequestStatus.REQUESTED) {
+        req.status = RoleRequestStatus.APPROVED;
+        req.reviewedBy = adminKeycloakId;
+        req.reviewedAt = new Date();
+        req.reviewComment = comment || "Automatically approved upon account approval";
+        await this.roleRequestRepo.save(req);
+      }
+    }
+
     await this.emailService.sendApplicationApprovedEmail(
       participant.email,
       `${participant.firstName} ${participant.lastName}`,
@@ -172,6 +186,19 @@ export class ParticipantService {
     if (!participant) throw new NotFoundError("Participant not found");
     this.transition(participant, AccountStatus.REJECTED);
     const updated = await this.repo.save(participant);
+
+    // Automatically reject pending role requests when account is rejected
+    const roleRequests = await this.roleRequestRepo.find({
+      where: { participantId: participant.id },
+    });
+    for (const req of roleRequests) {
+      if (req.status === RoleRequestStatus.REQUESTED) {
+        req.status = RoleRequestStatus.REJECTED;
+        req.reviewedAt = new Date();
+        req.reviewComment = comment || "Automatically rejected upon account rejection";
+        await this.roleRequestRepo.save(req);
+      }
+    }
 
     await this.emailService.sendApplicationRejectedEmail(
       participant.email,

@@ -1,20 +1,29 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { gemstoneApi } from "../../api/endpoints";
-import { useAuth } from "../../auth/AuthContext";
-import { ROLE_CONFIGS, SectionHeader } from "../shared-dashboard";
-import { Gem, Store, ArrowLeft, Search, CheckCircle2 } from "lucide-react";
+import { gemstoneApi, messageApi } from "../../api/endpoints";
+import {
+  useActiveRole,
+  RoleDashboardLayout,
+} from "../shared-dashboard";
+import { Gem, Store, Search, MessageSquare, X, Send } from "lucide-react";
 import toast from "react-hot-toast";
 
 const FILTERS = ["All", "Ruby", "Sapphire", "Emerald", "Diamond", "Tanzanite"];
 
 export default function MarketplacePage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { activeRole, approvedRoles } = useActiveRole();
   const [stones, setStones] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
+
+  // Contact Owner Modal State
+  const [contactStone, setContactStone] = useState<any | null>(null);
+  const [messageContent, setMessageContent] = useState("");
+  const [offerAmount, setOfferAmount] = useState<string>("");
+  const [offerCurrency, setOfferCurrency] = useState<string>("USD");
+  const [sendingMessage, setSendingMessage] = useState(false);
 
   useEffect(() => {
     gemstoneApi
@@ -36,263 +45,187 @@ export default function MarketplacePage() {
   const displayStones = stones.length > 0 ? stones : MOCK_STONES;
 
   const filtered = displayStones.filter((s) => {
+    const gemName = s.gemSpecies || s.gemType || "";
+    const originName = s.locationOfMine || s.origin || "";
     const matchesFilter =
       activeFilter === "All" ||
-      (s.gemType || "").toLowerCase().includes(activeFilter.toLowerCase());
+      gemName.toLowerCase().includes(activeFilter.toLowerCase());
     const matchesSearch =
       !search ||
-      (s.gemType || "").toLowerCase().includes(search.toLowerCase()) ||
-      (s.origin || "").toLowerCase().includes(search.toLowerCase());
+      gemName.toLowerCase().includes(search.toLowerCase()) ||
+      originName.toLowerCase().includes(search.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
-  const CFG = ROLE_CONFIGS.TRADER;
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactStone || !messageContent.trim()) {
+      toast.error("Please type a message");
+      return;
+    }
+
+    try {
+      setSendingMessage(true);
+      await messageApi.send({
+        gemstoneId: contactStone.id,
+        senderRole: activeRole,
+        content: messageContent.trim(),
+        offerAmount: offerAmount ? Number(offerAmount) : undefined,
+        offerCurrency,
+      });
+      toast.success(`Message / Offer sent to owner of ${contactStone.gemSpecies || 'Gemstone'}!`, { icon: "💬" });
+      setContactStone(null);
+      setMessageContent("");
+      setOfferAmount("");
+    } catch (err: any) {
+      console.error("Failed to send message:", err);
+      toast.error(err?.response?.data?.error || "Failed to send message to owner.");
+    } finally {
+      setSendingMessage(false);
+    }
+  };
 
   return (
-    <div style={{ minHeight: "100vh", background: "#F8F8F6" }}>
-      {/* Nav */}
-      <nav
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "16px 32px",
-          background: "#0D0D0D",
-          position: "sticky",
-          top: 0,
-          zIndex: 100,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <button
-            onClick={() => navigate("/dashboard/trader")}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              background: "none",
-              border: "none",
-              color: "#FFFFFF",
-              fontSize: 18,
-              fontWeight: 700,
-              fontFamily: "var(--font-serif)",
-              cursor: "pointer",
-              padding: 0,
-            }}
-          >
-            <Gem size={20} color="#FFFFFF" />
-            GemTrace
-          </button>
-          <span
-            style={{
-              fontSize: 11,
-              color: "rgba(255,255,255,0.35)",
-              textTransform: "uppercase",
-              letterSpacing: "0.1em",
-              fontFamily: "var(--font-sans)",
-              fontWeight: 600,
-            }}
-          >
-            / Gem Store
-          </span>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button
-            onClick={() => navigate("/dashboard/trader")}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "8px 16px",
-              background: "rgba(255,255,255,0.07)",
-              border: "1px solid rgba(255,255,255,0.12)",
-              borderRadius: 6,
-              color: "rgba(255,255,255,0.65)",
-              fontSize: 13,
-              fontWeight: 500,
-              cursor: "pointer",
-              fontFamily: "var(--font-sans)",
-            }}
-          >
-            <ArrowLeft size={14} /> Back to Dashboard
-          </button>
-          <span style={{ color: "rgba(255,255,255,0.35)", fontSize: 13, fontFamily: "var(--font-sans)" }}>
-            {user?.email}
-          </span>
-        </div>
-      </nav>
-
-      {/* Hero */}
-      <div
-        style={{
-          background: CFG.gradient,
-          padding: "40px 48px 32px",
-          position: "relative",
-          overflow: "hidden",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top: -60,
-            right: -60,
-            width: 240,
-            height: 240,
-            borderRadius: "50%",
-            background: "rgba(255,255,255,0.04)",
-          }}
-        />
-        <div style={{ position: "relative", zIndex: 1 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              fontSize: 11,
-              fontWeight: 700,
-              color: "rgba(255,255,255,0.65)",
-              textTransform: "uppercase",
-              letterSpacing: "0.1em",
-              fontFamily: "var(--font-sans)",
-              marginBottom: 10,
-            }}
-          >
-            <Store size={14} /> Gem Store Marketplace
-          </div>
-          <h1
-            style={{
-              fontSize: 28,
-              fontWeight: 700,
-              color: "#FFFFFF",
-              fontFamily: "var(--font-serif)",
-              margin: "0 0 8px",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            Browse Gemstones
-          </h1>
-          <p
-            style={{
-              fontSize: 14,
-              color: "rgba(255,255,255,0.72)",
-              margin: "0 0 24px",
-              fontFamily: "var(--font-sans)",
-              maxWidth: 480,
-            }}
-          >
-            Every stone listed here carries a verifiable provenance trail from
-            mine to market. Buy with confidence knowing each gem's full history.
-          </p>
-
-          {/* Search bar */}
-          <div style={{ display: "flex", gap: 10, maxWidth: 560 }}>
-            <div style={{ flex: 1, position: "relative", display: "flex", alignItems: "center" }}>
-              <Search size={16} color="#71717A" style={{ position: "absolute", left: 14 }} />
-              <input
-                id="marketplace-search"
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by gem type, origin..."
-                style={{
-                  width: "100%",
-                  padding: "11px 16px 11px 40px",
-                  borderRadius: 8,
-                  border: "none",
-                  fontSize: 14,
-                  fontFamily: "var(--font-sans)",
-                  background: "rgba(255,255,255,0.95)",
-                  color: "#111827",
-                  outline: "none",
-                }}
-              />
-            </div>
-            <button
-              style={{
-                padding: "11px 20px",
-                background: "rgba(255,255,255,0.15)",
-                border: "1px solid rgba(255,255,255,0.3)",
-                borderRadius: 8,
-                color: "#FFFFFF",
-                fontSize: 14,
-                fontWeight: 600,
-                cursor: "pointer",
-                fontFamily: "var(--font-sans)",
-              }}
-            >
-              Search
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div style={{ padding: "32px 48px" }}>
-        {/* Filters */}
+    <RoleDashboardLayout roleKey={activeRole} approvedRoles={approvedRoles}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "40px 28px" }}>
+        {/* Top Header */}
         <div
           style={{
             display: "flex",
-            gap: 8,
-            marginBottom: 24,
-            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: 28,
+            paddingBottom: 20,
+            borderBottom: "1px solid #E4E4E7",
           }}
         >
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              id={`filter-${f.toLowerCase()}`}
-              onClick={() => setActiveFilter(f)}
+          <div>
+            <h1
               style={{
-                padding: "7px 16px",
-                background: activeFilter === f ? "#18181B" : "#FFFFFF",
-                border: `1px solid ${activeFilter === f ? "#18181B" : "#EBEBEB"}`,
-                borderRadius: 20,
-                color: activeFilter === f ? "#FFFFFF" : "#374151",
-                fontSize: 13,
-                fontWeight: 500,
-                cursor: "pointer",
-                fontFamily: "var(--font-sans)",
-                transition: "all 150ms ease",
+                fontSize: 22,
+                fontWeight: 700,
+                color: "#09090B",
+                margin: 0,
+                fontFamily: "var(--font-serif)",
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
               }}
             >
-              {f}
-            </button>
-          ))}
+              <Store size={22} /> Gem Store Marketplace
+            </h1>
+            <p
+              style={{
+                fontSize: 13,
+                color: "#71717A",
+                margin: "4px 0 0",
+                fontFamily: "var(--font-sans)",
+              }}
+            >
+              Authentic gemstones directly listed by miners & participants. Contact owners directly for inquiries.
+            </p>
+          </div>
         </div>
 
-        {/* Results header */}
-        <SectionHeader
-          title={`${filtered.length} Stone${filtered.length !== 1 ? "s" : ""} Available`}
-          subtitle="Sorted by most recent · All stones carry certified provenance"
-        />
-
-        {loading ? (
-          <div style={{ textAlign: "center", padding: "48px", color: "#6B7280", fontFamily: "var(--font-sans)" }}>
-            Loading marketplace...
+        {/* Search & Filter Bar */}
+        <div
+          style={{
+            display: "flex",
+            gap: 12,
+            alignItems: "center",
+            flexWrap: "wrap",
+            marginBottom: 28,
+          }}
+        >
+          <div
+            style={{
+              position: "relative",
+              flex: 1,
+              minWidth: 260,
+            }}
+          >
+            <Search
+              size={16}
+              style={{
+                position: "absolute",
+                left: 12,
+                top: "50%",
+                transform: "translateY(-50%)",
+                color: "#71717A",
+              }}
+            />
+            <input
+              type="text"
+              placeholder="Search gemstone species, origin, or code..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{
+                width: "100%",
+                padding: "9px 12px 9px 36px",
+                borderRadius: 8,
+                border: "1px solid #D4D4D8",
+                background: "#FFFFFF",
+                fontSize: 13.5,
+                color: "#09090B",
+                outline: "none",
+                fontFamily: "var(--font-sans)",
+              }}
+            />
           </div>
+
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                onClick={() => setActiveFilter(f)}
+                style={{
+                  padding: "8px 14px",
+                  borderRadius: 6,
+                  border: activeFilter === f ? "1px solid #18181B" : "1px solid #E4E4E7",
+                  background: activeFilter === f ? "#18181B" : "#FFFFFF",
+                  color: activeFilter === f ? "#FFFFFF" : "#374151",
+                  fontSize: 12.5,
+                  fontWeight: activeFilter === f ? 600 : 400,
+                  cursor: "pointer",
+                  fontFamily: "var(--font-sans)",
+                  transition: "all 150ms ease",
+                }}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Grid of Listed Gemstones */}
+        {loading ? (
+          <p style={{ color: "#71717A", fontFamily: "var(--font-sans)", fontSize: 14 }}>
+            Loading marketplace gems...
+          </p>
         ) : filtered.length === 0 ? (
           <div
             style={{
+              padding: "48px 24px",
               textAlign: "center",
-              padding: "48px",
               background: "#FFFFFF",
               borderRadius: 12,
-              border: "1px solid #EBEBEB",
+              border: "1px dashed #D4D4D8",
             }}
           >
-            <Search size={36} color="#A1A1AA" style={{ marginBottom: 12 }} />
-            <div style={{ fontSize: 15, fontWeight: 600, color: "#374151", fontFamily: "var(--font-sans)" }}>
-              No stones match your search
-            </div>
-            <p style={{ fontSize: 13, color: "#6B7280", fontFamily: "var(--font-sans)", margin: "8px 0 0" }}>
-              Try adjusting your filters or search term.
+            <Gem size={32} style={{ color: "#A1A1AA", marginBottom: 12 }} />
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#09090B" }}>
+              No gemstones match your filter
+            </h3>
+            <p style={{ margin: "4px 0 0", fontSize: 13, color: "#71717A" }}>
+              Try searching for a different gem species or origin location.
             </p>
           </div>
         ) : (
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
-              gap: 16,
+              gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+              gap: 20,
             }}
           >
             {filtered.map((stone) => (
@@ -300,159 +233,244 @@ export default function MarketplacePage() {
                 key={stone.id}
                 style={{
                   background: "#FFFFFF",
-                  border: "1px solid #EBEBEB",
                   borderRadius: 12,
-                  overflow: "hidden",
-                  transition: "box-shadow 200ms ease",
-                  cursor: "pointer",
+                  border: "1px solid #E4E4E7",
+                  padding: 20,
+                  transition: "all 150ms ease",
+                  boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
                 }}
-                onClick={() =>
-                  stone.id.startsWith("m")
-                    ? toast("Stone detail coming soon!", { icon: "💎" })
-                    : navigate(`/stones/${stone.id}`)
-                }
               >
-                {/* Stone thumbnail */}
-                <div
-                  style={{
-                    height: 140,
-                    background: "linear-gradient(135deg, #09090B 0%, #18181B 50%, #27272A 100%)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: "#FFFFFF",
-                    position: "relative",
-                    overflow: "hidden",
-                  }}
-                >
-                  <Gem size={48} color="#FFFFFF" opacity={0.9} />
-                  {/* Provenance badge */}
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: 10,
-                      right: 10,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 4,
-                      padding: "4px 10px",
-                      background: "rgba(0,0,0,0.6)",
-                      border: "1px solid rgba(255,255,255,0.2)",
-                      borderRadius: 20,
-                      fontSize: 11,
-                      fontWeight: 700,
-                      color: "#FFFFFF",
-                      fontFamily: "var(--font-sans)",
-                    }}
-                  >
-                    <CheckCircle2 size={12} /> Provenance Verified
-                  </div>
-                </div>
-
-                <div style={{ padding: "16px 18px" }}>
+                <div>
                   <div
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "flex-start",
-                      marginBottom: 6,
+                      marginBottom: 14,
                     }}
                   >
-                    <div>
-                      <div
-                        style={{
-                          fontSize: 15,
-                          fontWeight: 700,
-                          color: "#111827",
-                          fontFamily: "var(--font-sans)",
-                          marginBottom: 2,
-                        }}
-                      >
-                        {stone.gemType ?? "Gemstone"}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: 12,
-                          color: "#6B7280",
-                          fontFamily: "var(--font-sans)",
-                        }}
-                      >
-                        {stone.origin ?? "Unknown origin"}
-                      </div>
+                    <div
+                      onClick={() => navigate(`/stones/${stone.id}`)}
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 10,
+                        background: "#F4F4F5",
+                        border: "1px solid #E4E4E7",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#18181B",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <Gem size={22} />
                     </div>
-                    {stone.price && (
-                      <div
-                        style={{
-                          fontSize: 15,
-                          fontWeight: 700,
-                          color: "#18181B",
-                          fontFamily: "var(--font-sans)",
-                        }}
-                      >
-                        {stone.price}
-                      </div>
-                    )}
+
+                    <span
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 700,
+                        padding: "4px 10px",
+                        background: "#18181B",
+                        color: "#FFFFFF",
+                        borderRadius: 12,
+                      }}
+                    >
+                      {stone.priceAmount
+                        ? `${stone.priceCurrency === "USD" ? "$" : ""}${stone.priceAmount} ${stone.priceCurrency || "USD"}`
+                        : stone.price || "Contact"}
+                    </span>
+                  </div>
+
+                  <div
+                    onClick={() => navigate(`/stones/${stone.id}`)}
+                    style={{
+                      fontSize: 15,
+                      fontWeight: 700,
+                      color: "#09090B",
+                      fontFamily: "var(--font-serif)",
+                      marginBottom: 4,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {stone.gemSpecies || stone.gemType || "Gemstone"}
                   </div>
 
                   <div
                     style={{
-                      display: "flex",
-                      gap: 8,
-                      alignItems: "center",
+                      fontSize: 12.5,
+                      color: "#71717A",
+                      fontFamily: "var(--font-sans)",
                       marginBottom: 14,
                     }}
                   >
-                    <span
-                      style={{
-                        fontSize: 12,
-                        color: "#6B7280",
-                        fontFamily: "var(--font-sans)",
-                      }}
-                    >
-                      {stone.weight ? `${stone.weight} ct` : "—"}
-                    </span>
-                    <span style={{ color: "#D1D5DB" }}>·</span>
-                    <span
-                      style={{
-                        padding: "2px 8px",
-                        background: "#18181B",
-                        color: "#FFFFFF",
-                        borderRadius: 20,
-                        fontSize: 11,
-                        fontWeight: 700,
-                        fontFamily: "var(--font-sans)",
-                      }}
-                    >
-                      CERTIFIED
-                    </span>
+                    {stone.locationOfMine || stone.origin || "Origin Unknown"} · {stone.weight ? `${stone.weight} ct` : "N/A"}
                   </div>
+                </div>
 
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    paddingTop: 12,
+                    borderTop: "1px solid #F4F4F5",
+                    fontSize: 12,
+                    color: "#09090B",
+                    fontWeight: 600,
+                  }}
+                >
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toast("Purchase / transfer workflow coming soon!", { icon: "🚧" });
-                    }}
+                    onClick={() => setContactStone(stone)}
                     style={{
-                      width: "100%",
-                      padding: "9px 0",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                      padding: "6px 12px",
                       background: "#18181B",
-                      border: "none",
-                      borderRadius: 7,
                       color: "#FFFFFF",
-                      fontSize: 13,
+                      border: "none",
+                      borderRadius: 6,
+                      fontSize: 12,
                       fontWeight: 600,
                       cursor: "pointer",
                       fontFamily: "var(--font-sans)",
                     }}
                   >
-                    View & Acquire
+                    <MessageSquare size={13} /> Contact Owner
                   </button>
+
+                  <span
+                    onClick={() => navigate(`/stones/${stone.id}`)}
+                    style={{ color: "#18181B", textDecoration: "underline", cursor: "pointer" }}
+                  >
+                    Details →
+                  </span>
                 </div>
               </div>
             ))}
           </div>
         )}
       </div>
-    </div>
+
+      {/* Contact Owner Modal */}
+      {contactStone && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 1000,
+            padding: 20,
+          }}
+        >
+          <div
+            style={{
+              background: "#FFFFFF",
+              borderRadius: 12,
+              width: "100%",
+              maxWidth: 420,
+              padding: 24,
+              border: "1px solid #E4E4E7",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <MessageSquare size={18} color="#18181B" />
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Contact Gemstone Owner</h3>
+              </div>
+              <button onClick={() => setContactStone(null)} style={{ background: "none", border: "none", cursor: "pointer" }}><X size={16} /></button>
+            </div>
+
+            <div
+              style={{
+                padding: "10px 12px",
+                background: "#F4F4F5",
+                borderRadius: 8,
+                marginBottom: 16,
+                fontSize: 12.5,
+                color: "#374151",
+              }}
+            >
+              Inquiry regarding: <strong>{contactStone.gemSpecies || contactStone.gemType || 'Gemstone'}</strong> ({contactStone.locationOfMine || contactStone.origin || 'Mine'})
+            </div>
+
+            <form onSubmit={handleSendMessage}>
+              <div style={{ marginBottom: 14 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Formal Purchase / Price Offer (Optional)</label>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <input
+                    type="number"
+                    step="any"
+                    placeholder="e.g. 4500"
+                    value={offerAmount}
+                    onChange={(e) => setOfferAmount(e.target.value)}
+                    style={{ flex: 1, padding: "9px 12px", borderRadius: 6, border: "1px solid #D4D4D8", outline: "none", fontSize: 13 }}
+                  />
+                  <select
+                    value={offerCurrency}
+                    onChange={(e) => setOfferCurrency(e.target.value)}
+                    style={{ padding: "9px 12px", borderRadius: 6, border: "1px solid #D4D4D8", background: "#F4F4F5", fontSize: 13 }}
+                  >
+                    <option value="USD">USD ($)</option>
+                    <option value="ETH">ETH (Ξ)</option>
+                    <option value="APT">APT (₳)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ marginBottom: 16 }}>
+                <label style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 6 }}>Your Inquiry / Message *</label>
+                <textarea
+                  required
+                  rows={4}
+                  placeholder="Ask about purchase price, trade terms, delivery, or certification reports..."
+                  value={messageContent}
+                  onChange={(e) => setMessageContent(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "10px",
+                    borderRadius: 6,
+                    border: "1px solid #D4D4D8",
+                    outline: "none",
+                    fontSize: 13,
+                    fontFamily: "var(--font-sans)",
+                    resize: "vertical",
+                  }}
+                />
+              </div>
+
+              <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+                <button type="button" onClick={() => setContactStone(null)} style={{ padding: "8px 14px", borderRadius: 6, border: "1px solid #D4D4D8", background: "none" }}>Cancel</button>
+                <button
+                  type="submit"
+                  disabled={sendingMessage}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "8px 16px",
+                    borderRadius: 6,
+                    background: "#18181B",
+                    color: "#FFF",
+                    border: "none",
+                    cursor: "pointer",
+                  }}
+                >
+                  <Send size={13} /> Send Message
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </RoleDashboardLayout>
   );
 }

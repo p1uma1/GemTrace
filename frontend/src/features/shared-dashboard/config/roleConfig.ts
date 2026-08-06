@@ -1,5 +1,5 @@
 // ================================================================
-// GemTrace — Role Configuration (Lucide Icons + Greyscale Theme)
+// GemTrace — Role Configuration (Strictly Relevant Navigation Tabs)
 // Central registry for all role UI themes, nav items, and metadata
 // ================================================================
 
@@ -15,14 +15,9 @@ import {
   LayoutDashboard,
   Gem,
   Plus,
-  ScrollText,
-  ClipboardList,
-  FileText,
   Briefcase,
-  ArrowLeftRight,
-  Smartphone,
-  Eye,
-  Zap,
+  MessageSquare,
+  FileCheck2,
   Wrench,
   LucideIcon,
 } from "lucide-react";
@@ -37,12 +32,12 @@ export interface NavItem {
 export interface RoleConfig {
   label: string;
   icon: LucideIcon;
-  color: string;        // Primary accent (text/borders)
-  colorHex: string;     // Raw hex for opacity usage
-  colorLight: string;   // Light bg for tinted surfaces
-  colorBorder: string;  // Subtle border color
-  gradient: string;     // Hero gradient
-  description: string;  // One-liner for role badge
+  color: string;
+  colorHex: string;
+  colorLight: string;
+  colorBorder: string;
+  gradient: string;
+  description: string;
   navItems: NavItem[];
 }
 
@@ -77,7 +72,8 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
       { label: 'Overview',        path: '/dashboard/miner',     icon: LayoutDashboard },
       { label: 'My Stones',       path: '/stones',              icon: Gem },
       { label: 'Register Stone',  path: '/stones/new/info',     icon: Plus },
-      { label: 'Origin Records',  path: '#',                    icon: ScrollText, disabled: true },
+      { label: 'Gem Store',       path: '/marketplace',         icon: Store },
+      { label: 'Messages',        path: '/messages',            icon: MessageSquare },
     ],
   },
 
@@ -91,10 +87,9 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     gradient: MONO_GRADIENT,
     description: 'Certification & Scientific Analysis',
     navItems: [
-      { label: 'Overview',           path: '/dashboard/gem-lab', icon: LayoutDashboard },
-      { label: 'Certification Queue',path: '#',                  icon: ClipboardList, disabled: true },
-      { label: 'Issued Reports',     path: '#',                  icon: FileText, disabled: true },
-      { label: 'My Stones',          path: '/stones',            icon: Gem },
+      { label: 'Overview',       path: '/dashboard/gem-lab', icon: LayoutDashboard },
+      { label: 'Certifications', path: '/stones',            icon: FileCheck2 },
+      { label: 'Messages',       path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -108,10 +103,10 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     gradient: MONO_GRADIENT,
     description: 'Trading & Custody Management',
     navItems: [
-      { label: 'Overview',         path: '/dashboard/trader', icon: LayoutDashboard },
-      { label: 'Gem Store',        path: '/marketplace',      icon: Store },
-      { label: 'My Portfolio',     path: '/stones',           icon: Briefcase },
-      { label: 'Transfer History', path: '#',                 icon: ArrowLeftRight, disabled: true },
+      { label: 'Overview',     path: '/dashboard/trader', icon: LayoutDashboard },
+      { label: 'Gem Store',    path: '/marketplace',      icon: Store },
+      { label: 'My Portfolio', path: '/stones',           icon: Briefcase },
+      { label: 'Messages',     path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -126,9 +121,9 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     description: 'Jewellery Assembly & Design',
     navItems: [
       { label: 'Overview',      path: '/dashboard/jeweller', icon: LayoutDashboard },
-      { label: 'My Pieces',     path: '#',                   icon: Sparkles, disabled: true },
-      { label: 'Create Piece',  path: '#',                   icon: Plus, disabled: true },
       { label: 'Linked Stones', path: '/stones',             icon: Gem },
+      { label: 'Gem Store',     path: '/marketplace',        icon: Store },
+      { label: 'Messages',      path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -143,9 +138,8 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     description: 'Cutting, Polishing & Splitting',
     navItems: [
       { label: 'Overview',          path: '/dashboard/cutter', icon: LayoutDashboard },
-      { label: 'Processing Queue',  path: '#',                 icon: ClipboardList, disabled: true },
-      { label: 'Cutting Events',    path: '#',                 icon: Scissors, disabled: true },
-      { label: 'Stone Splits',      path: '#',                 icon: Zap, disabled: true },
+      { label: 'Stone Processing',  path: '/stones',           icon: Scissors },
+      { label: 'Messages',          path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -159,10 +153,9 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     gradient: MONO_GRADIENT,
     description: 'Consumer QR & Storytelling',
     navItems: [
-      { label: 'Overview',         path: '/dashboard/retailer', icon: LayoutDashboard },
-      { label: 'Listed Items',     path: '#',                   icon: Store, disabled: true },
-      { label: 'QR Codes',         path: '#',                   icon: Smartphone, disabled: true },
-      { label: 'Consumer Preview', path: '#',                   icon: Eye, disabled: true },
+      { label: 'Overview',   path: '/dashboard/retailer', icon: LayoutDashboard },
+      { label: 'Gem Store',  path: '/marketplace',        icon: Store },
+      { label: 'Messages',   path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -176,10 +169,9 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     gradient: MONO_GRADIENT,
     description: 'Treatment & Enhancement Disclosure',
     navItems: [
-      { label: 'Overview',          path: '/dashboard/treater', icon: LayoutDashboard },
-      { label: 'Treatment Queue',   path: '#',                  icon: ClipboardList, disabled: true },
-      { label: 'Treatment Records', path: '#',                  icon: FileText, disabled: true },
-      { label: 'My Stones',         path: '/stones',            icon: Gem },
+      { label: 'Overview',       path: '/dashboard/treater', icon: LayoutDashboard },
+      { label: 'Treatments',     path: '/stones',            icon: FlaskConical },
+      { label: 'Messages',       path: '/messages',          icon: MessageSquare },
     ],
   },
 
@@ -195,8 +187,7 @@ export const ROLE_CONFIGS: Record<string, RoleConfig> = {
     navItems: [
       { label: 'Overview',          path: '/dashboard/watchmaker', icon: LayoutDashboard },
       { label: 'Component Library', path: '/stones',               icon: Wrench },
-      { label: 'Assembled Watches', path: '#',                     icon: Watch, disabled: true },
-      { label: 'Assembly Queue',    path: '#',                     icon: ClipboardList, disabled: true },
+      { label: 'Messages',          path: '/messages',            icon: MessageSquare },
     ],
   },
 };

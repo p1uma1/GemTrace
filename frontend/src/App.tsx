@@ -48,6 +48,7 @@ import { RetailerDashboard } from "./features/retailer";
 import { TreaterDashboard } from "./features/treater";
 import { WatchmakerDashboard } from "./features/watchmaker";
 import { NoRoleDashboard } from "./features/no-role";
+import MessagesPage from "./pages/MessagesPage";
 
 export default function App() {
   return (
@@ -93,6 +94,9 @@ export default function App() {
 
           {/* Trader marketplace */}
           <Route path="/marketplace" element={<ProtectedRoute><MarketplacePage /></ProtectedRoute>} />
+
+          {/* Messages hub */}
+          <Route path="/messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
 
           {/* Onboarding steps */}
           <Route path="/onboarding/profile"      element={<ProtectedRoute><Step1PersonalDetails /></ProtectedRoute>} />

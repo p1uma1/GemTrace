@@ -9,6 +9,7 @@ import { ParticipantRoleRequest } from "./entities/ParticipantRoleRequest";
 import { EvidenceDocument } from "./entities/EvidenceDocument";
 import { BlockchainIdentity } from "./entities/BlockchainIdentity";
 import { Gemstone } from "./entities/Gemstone";
+import { Message } from "./entities/Message";
 
  console.log({
   host: process.env.DB_HOST,
@@ -37,6 +38,7 @@ export const AppDataSource = new DataSource({
     EvidenceDocument,
     BlockchainIdentity,
     Gemstone,
+    Message,
   ],
  
 
