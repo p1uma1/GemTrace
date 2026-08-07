@@ -136,6 +136,13 @@ export class ParticipantService {
     });
   }
 
+  async getAllParticipants() {
+    return this.repo.find({
+      relations: ["roleRequests", "blockchainIdentities"],
+      order: { createdAt: "DESC" },
+    });
+  }
+
   async getParticipantById(id: string) {
     const p = await this.repo.findOne({
       where: { id },
@@ -214,6 +221,32 @@ export class ParticipantService {
     );
 
     return updated;
+  }
+
+  async fundParticipantGas(participantId: string) {
+    const participant = await this.repo.findOne({ where: { id: participantId } });
+    if (!participant) throw new NotFoundError("Participant not found");
+
+    const blockchainRepo = AppDataSource.getRepository(BlockchainIdentity);
+    const ethIdentity = await blockchainRepo.findOne({
+      where: { participantId: participant.id, blockchainType: BlockchainType.ETHEREUM },
+    });
+
+    if (!ethIdentity || !ethIdentity.walletAddress) {
+      throw new ValidationError("Participant does not have an active Ethereum wallet address.");
+    }
+
+    const result = await this.sepoliaRelayerService.fundParticipantWallet(ethIdentity.walletAddress);
+    if (!result.success) {
+      throw new ValidationError(result.error || "Failed to transfer Sepolia ETH from admin relayer.");
+    }
+
+    return {
+      message: "Successfully funded participant wallet with Sepolia ETH",
+      walletAddress: ethIdentity.walletAddress,
+      txHash: result.txHash,
+      amountFormatted: result.amountFormatted,
+    };
   }
 
   async rejectParticipant(participantId: string, comment?: string) {

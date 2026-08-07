@@ -1,4 +1,4 @@
-const SEPOLIA_RPC_DEFAULT = "https://rpc.sepolia.org";
+const SEPOLIA_RPC_DEFAULT = "https://ethereum-sepolia-rpc.publicnode.com";
 const PASSKEY_STORAGE_KEY_PREFIX = "gemtrace_passkey_";
 
 export interface PasskeyCredentialData {

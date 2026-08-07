@@ -62,6 +62,7 @@ export const messageApi = {
 
 export const adminApi = {
   getPendingParticipants: () => api.get("/admin/participants/pending"),
+  getAllParticipants: () => api.get("/admin/participants/all"),
   getParticipant: (id: string) => api.get(`/admin/participants/${id}`),
   approveParticipant: (id: string, comment?: string) =>
     api.post(`/admin/participants/${id}/approve`, { comment }),
@@ -71,6 +72,8 @@ export const adminApi = {
     api.post(`/admin/participants/${id}/request-information`, { comment }),
   suspendParticipant: (id: string, comment?: string) =>
     api.post(`/admin/participants/${id}/suspend`, { comment }),
+  fundParticipantGas: (id: string) =>
+    api.post(`/admin/participants/${id}/fund-gas`),
   getPendingRoleRequests: () => api.get("/admin/role-requests/pending"),
   approveRoleRequest: (id: string, comment?: string) =>
     api.post(`/admin/role-requests/${id}/approve`, { comment }),

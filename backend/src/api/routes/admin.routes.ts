@@ -19,6 +19,13 @@ router.get("/participants/pending", async (req: Request, res: Response, next: Ne
   } catch (e) { next(e); }
 });
 
+router.get("/participants/all", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const participants = await participantService.getAllParticipants();
+    res.json(participants);
+  } catch (e) { next(e); }
+});
+
 router.get("/participants/:id", async (req: Request, res: Response, next: NextFunction) => {
   try {
     const participant = await participantService.getParticipantById(req.params.id);
@@ -55,6 +62,13 @@ router.post("/participants/:id/suspend", async (req: Request, res: Response, nex
     const { comment } = AdminReviewDto.parse(req.body);
     const participant = await participantService.suspendParticipant(req.params.id, comment);
     res.json(participant);
+  } catch (e) { next(e); }
+});
+
+router.post("/participants/:id/fund-gas", async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await participantService.fundParticipantGas(req.params.id);
+    res.json(result);
   } catch (e) { next(e); }
 });
 

@@ -1,12 +1,20 @@
 import { ethers } from "ethers";
 
+const DEFAULT_SEPOLIA_RPC = "https://ethereum-sepolia-rpc.publicnode.com";
+
 export class SepoliaRelayerService {
   private rpcUrl: string;
   private privateKey: string | undefined;
   private bootstrapAmount: string;
 
   constructor() {
-    this.rpcUrl = process.env.SEPOLIA_RPC_URL || "https://rpc.sepolia.org";
+    const envUrl = process.env.SEPOLIA_RPC_URL;
+    // Replace legacy/broken rpc.sepolia.org if present in env
+    if (!envUrl || envUrl.includes("rpc.sepolia.org")) {
+      this.rpcUrl = DEFAULT_SEPOLIA_RPC;
+    } else {
+      this.rpcUrl = envUrl;
+    }
     this.privateKey = process.env.ADMIN_RELAYER_PRIVATE_KEY;
     this.bootstrapAmount = process.env.SEPOLIA_BOOTSTRAP_ETH_AMOUNT || "0.05";
   }
@@ -35,7 +43,12 @@ export class SepoliaRelayerService {
         throw new Error(`Invalid Ethereum recipient address: ${recipientAddress}`);
       }
 
-      const provider = new ethers.JsonRpcProvider(this.rpcUrl);
+      // Use explicit static Sepolia network (Chain ID 11155111) to avoid network detection retry loops
+      const sepoliaNetwork = ethers.Network.from(11155111);
+      const provider = new ethers.JsonRpcProvider(this.rpcUrl, sepoliaNetwork, {
+        staticNetwork: sepoliaNetwork,
+      });
+
       const relayerWallet = new ethers.Wallet(this.privateKey, provider);
 
       const relayerAddress = await relayerWallet.getAddress();
