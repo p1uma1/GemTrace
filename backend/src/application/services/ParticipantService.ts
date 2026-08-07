@@ -1,12 +1,15 @@
 import { In } from "typeorm";
+import { Wallet } from "ethers";
 import { AppDataSource } from "../../infrastructure/database/data-source";
 import { Participant } from "../../infrastructure/database/entities/Participant";
 import { ParticipantRoleRequest } from "../../infrastructure/database/entities/ParticipantRoleRequest";
 import { EvidenceDocument } from "../../infrastructure/database/entities/EvidenceDocument";
-import { AccountStatus, AccountType, IndustryRole, RoleRequestStatus } from "../../domain/enums";
+import { BlockchainIdentity } from "../../infrastructure/database/entities/BlockchainIdentity";
+import { AccountStatus, AccountType, IndustryRole, RoleRequestStatus, BlockchainType } from "../../domain/enums";
 import { ConflictError, NotFoundError, ValidationError, ForbiddenError } from "../../domain/errors";
 import { RegisterProfileInput, UpdateProfileInput } from "../dtos";
 import { EmailService } from "./EmailService";
+import { SepoliaRelayerService } from "./SepoliaRelayerService";
 
 const VALID_TRANSITIONS: Record<AccountStatus, AccountStatus[]> = {
   [AccountStatus.EMAIL_VERIFICATION_PENDING]: [AccountStatus.PROFILE_INCOMPLETE],
@@ -105,7 +108,7 @@ export class ParticipantService {
   async getMyProfile(keycloakUserId: string) {
     const participant = await this.repo.findOne({
       where: { keycloakUserId },
-      relations: ["roleRequests"],
+      relations: ["roleRequests", "blockchainIdentities"],
     });
     if (!participant) throw new NotFoundError("Participant profile not found");
     return participant;
@@ -128,15 +131,22 @@ export class ParticipantService {
   async getPendingParticipants() {
     return this.repo.find({
       where: { accountStatus: In([AccountStatus.REVIEW_PENDING, AccountStatus.MORE_INFORMATION_REQUIRED]) },
-      relations: ["roleRequests"],
+      relations: ["roleRequests", "blockchainIdentities"],
       order: { createdAt: "ASC" },
+    });
+  }
+
+  async getAllParticipants() {
+    return this.repo.find({
+      relations: ["roleRequests", "blockchainIdentities"],
+      order: { createdAt: "DESC" },
     });
   }
 
   async getParticipantById(id: string) {
     const p = await this.repo.findOne({
       where: { id },
-      relations: ["roleRequests", "memberships"],
+      relations: ["roleRequests", "memberships", "blockchainIdentities"],
     });
     if (!p) throw new NotFoundError("Participant not found");
     const evidenceDocuments = await AppDataSource.getRepository(EvidenceDocument).find({
@@ -147,6 +157,7 @@ export class ParticipantService {
   }
 
   private emailService = new EmailService();
+  private sepoliaRelayerService = new SepoliaRelayerService();
 
   async approveParticipant(participantId: string, adminKeycloakId: string, comment?: string) {
     const participant = await this.repo.findOne({ where: { id: participantId } });
@@ -171,6 +182,37 @@ export class ParticipantService {
       }
     }
 
+    // Create/ensure Ethereum public wallet identity for participant
+    const blockchainRepo = AppDataSource.getRepository(BlockchainIdentity);
+    let ethIdentity = await blockchainRepo.findOne({
+      where: { participantId: participant.id, blockchainType: BlockchainType.ETHEREUM },
+    });
+
+    if (!ethIdentity) {
+      const wallet = Wallet.createRandom();
+      ethIdentity = blockchainRepo.create({
+        participantId: participant.id,
+        blockchainType: BlockchainType.ETHEREUM,
+        walletAddress: wallet.address,
+        status: "ACTIVE",
+      });
+      await blockchainRepo.save(ethIdentity);
+    } else if (ethIdentity.status !== "ACTIVE" || !ethIdentity.walletAddress) {
+      if (!ethIdentity.walletAddress) {
+        const wallet = Wallet.createRandom();
+        ethIdentity.walletAddress = wallet.address;
+      }
+      ethIdentity.status = "ACTIVE";
+      await blockchainRepo.save(ethIdentity);
+    }
+
+    // Automatically fund the newly approved participant with Sepolia Test ETH
+    if (ethIdentity && ethIdentity.walletAddress) {
+      this.sepoliaRelayerService.fundParticipantWallet(ethIdentity.walletAddress).catch((err) => {
+        console.error(`[ParticipantService] Background gas funding error for ${ethIdentity.walletAddress}:`, err);
+      });
+    }
+
     await this.emailService.sendApplicationApprovedEmail(
       participant.email,
       `${participant.firstName} ${participant.lastName}`,
@@ -179,6 +221,32 @@ export class ParticipantService {
     );
 
     return updated;
+  }
+
+  async fundParticipantGas(participantId: string) {
+    const participant = await this.repo.findOne({ where: { id: participantId } });
+    if (!participant) throw new NotFoundError("Participant not found");
+
+    const blockchainRepo = AppDataSource.getRepository(BlockchainIdentity);
+    const ethIdentity = await blockchainRepo.findOne({
+      where: { participantId: participant.id, blockchainType: BlockchainType.ETHEREUM },
+    });
+
+    if (!ethIdentity || !ethIdentity.walletAddress) {
+      throw new ValidationError("Participant does not have an active Ethereum wallet address.");
+    }
+
+    const result = await this.sepoliaRelayerService.fundParticipantWallet(ethIdentity.walletAddress);
+    if (!result.success) {
+      throw new ValidationError(result.error || "Failed to transfer Sepolia ETH from admin relayer.");
+    }
+
+    return {
+      message: "Successfully funded participant wallet with Sepolia ETH",
+      walletAddress: ethIdentity.walletAddress,
+      txHash: result.txHash,
+      amountFormatted: result.amountFormatted,
+    };
   }
 
   async rejectParticipant(participantId: string, comment?: string) {

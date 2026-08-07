@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { adminApi } from "../../api/endpoints";
 import toast from "react-hot-toast";
+import SepoliaWalletWidget from "../../components/SepoliaWalletWidget";
 
 export default function AdminParticipantDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -10,26 +11,38 @@ export default function AdminParticipantDetailPage() {
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(true);
   const [acting, setActing] = useState(false);
+  const [fundingGas, setFundingGas] = useState(false);
 
   useEffect(() => {
     if (id) adminApi.getParticipant(id).then((r) => setParticipant(r.data)).finally(() => setLoading(false));
   }, [id]);
 
-  const act = async (action: "approve" | "reject" | "request-information" | "suspend") => {
+  const handleFundGas = async () => {
     if (!id) return;
+    setFundingGas(true);
+    try {
+      const res = await adminApi.fundParticipantGas(id);
+      toast.success(res.data?.message || "Successfully sent Sepolia ETH to participant wallet!");
+      const updated = await adminApi.getParticipant(id);
+      setParticipant(updated.data);
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || e?.message || "Failed to send Sepolia ETH gas tokens.");
+    } finally {
+      setFundingGas(false);
+    }
+  };
+
+  const act = async (action: "approve" | "reject" | "request-information" | "suspend") => {
     setActing(true);
     try {
-      const fns = {
-        approve: () => adminApi.approveParticipant(id, comment),
-        reject: () => adminApi.rejectParticipant(id, comment),
-        "request-information": () => adminApi.requestInformation(id, comment),
-        suspend: () => adminApi.suspendParticipant(id, comment),
-      };
-      await fns[action]();
-      toast.success(`Participant ${action}d`);
+      if (action === "approve") await adminApi.approveParticipant(id!, comment);
+      else if (action === "reject") await adminApi.rejectParticipant(id!, comment);
+      else if (action === "request-information") await adminApi.requestInformation(id!, comment);
+      else if (action === "suspend") await adminApi.suspendParticipant(id!, comment);
+      toast.success(`Action '${action}' recorded.`);
       navigate("/admin/participants");
     } catch (e: any) {
-      toast.error(e.message);
+      toast.error(e?.response?.data?.message || "Action failed.");
     } finally {
       setActing(false);
     }
@@ -51,7 +64,21 @@ export default function AdminParticipantDetailPage() {
           <Row label="Account Type" value={participant.accountType} />
           <Row label="Status" value={participant.accountStatus} />
           <Row label="Country" value={participant.country || "—"} />
+          {participant.blockchainIdentities?.find((b: any) => b.blockchainType === "ETHEREUM")?.walletAddress && (
+            <Row
+              label="Ethereum Wallet"
+              value={participant.blockchainIdentities.find((b: any) => b.blockchainType === "ETHEREUM").walletAddress}
+            />
+          )}
         </div>
+
+        {participant.blockchainIdentities?.find((b: any) => b.blockchainType === "ETHEREUM")?.walletAddress && (
+          <SepoliaWalletWidget
+            walletAddress={participant.blockchainIdentities.find((b: any) => b.blockchainType === "ETHEREUM").walletAddress}
+            userEmail={participant.email}
+            accountStatus={participant.accountStatus}
+          />
+        )}
 
         <h2 style={styles.sub}>Role Requests</h2>
         {!participant.roleRequests || participant.roleRequests.length === 0 ? (
@@ -94,6 +121,7 @@ export default function AdminParticipantDetailPage() {
         </div>
 
         <div style={styles.actions}>
+          <ActionBtn id="fund-gas-btn" label={fundingGas ? "⏳ Funding Gas..." : "💸 Send 0.05 Sepolia ETH"} color="#0284C7" onClick={handleFundGas} disabled={fundingGas || acting} />
           <ActionBtn id="approve-btn" label="✅ Approve" color="#16A34A" onClick={() => act("approve")} disabled={acting} />
           <ActionBtn id="info-btn" label="📋 Request Info" color="#D97706" onClick={() => act("request-information")} disabled={acting} />
           <ActionBtn id="reject-btn" label="❌ Reject" color="#DC2626" onClick={() => act("reject")} disabled={acting} />

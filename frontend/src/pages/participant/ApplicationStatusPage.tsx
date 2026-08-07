@@ -6,6 +6,7 @@ import { useAuth } from "../../auth/AuthContext";
 import PageLayout from "../../components/PageLayout";
 import { PrimaryButton, SecondaryButton } from "../../components/FormField";
 import { INDUSTRY_ROLES } from "../../components/RoleCard";
+import SepoliaWalletWidget from "../../components/SepoliaWalletWidget";
 
 const STATUS_META: Record<string, { label: string; color: string; bg: string; description: string }> = {
   EMAIL_VERIFICATION_PENDING: { label: "Email Verification Pending", color: "#D97706", bg: "#FFFBEB", description: "Please check your email and verify your address to continue." },
@@ -117,6 +118,15 @@ export default function ApplicationStatusPage() {
           <DetailRow label="Country"      value={profile?.country || profile?.residenceCountry} />
         </div>
       </div>
+
+      {/* Sepolia Wallet & Passkey Security */}
+      {profile?.blockchainIdentities?.find((b: any) => b.blockchainType === "ETHEREUM")?.walletAddress && (
+        <SepoliaWalletWidget
+          walletAddress={profile.blockchainIdentities.find((b: any) => b.blockchainType === "ETHEREUM").walletAddress}
+          userEmail={profile.email}
+          accountStatus={profile.accountStatus}
+        />
+      )}
 
       {/* Role requests */}
       {roleRequests.length > 0 && (

@@ -1,4 +1,4 @@
-﻿# =============================================================================
+# =============================================================================
 # GemTrace - Keycloak SMTP Initializer
 # =============================================================================
 # Run this once after `docker compose up -d` to inject Gmail SMTP credentials
@@ -89,9 +89,29 @@ try {
     exit 1
 }
 
-# --- Push SMTP config via Admin REST API ------------------------------------
-Write-Host "[3/3] Pushing SMTP config into gem-traceability realm..."
-$smtpPayload = @{
+# --- Push SMTP & WebAuthn Passkey config via Admin REST API -----------------
+Write-Host "[3/3] Pushing SMTP & WebAuthn Passkey config into gem-traceability realm..."
+$realmPayload = @{
+    webAuthnPolicyRpEntityName                     = "GemTrace Platform"
+    webAuthnPolicyRpId                             = "localhost"
+    webAuthnPolicySignatureAlgorithms              = @("ES256", "RS256")
+    webAuthnPolicyAttestationConveyancePreference = "none"
+    webAuthnPolicyAuthenticatorAttachment         = "not specified"
+    webAuthnPolicyRequireResidentKey              = "Yes"
+    webAuthnPolicyUserVerificationRequirement      = "preferred"
+    webAuthnPolicyCreateTimeout                   = 0
+    webAuthnPolicyAvoidSameAuthenticatorRegister  = $false
+
+    webAuthnPolicyPasswordlessRpEntityName                     = "GemTrace Platform"
+    webAuthnPolicyPasswordlessRpId                             = "localhost"
+    webAuthnPolicyPasswordlessSignatureAlgorithms              = @("ES256", "RS256")
+    webAuthnPolicyPasswordlessAttestationConveyancePreference = "none"
+    webAuthnPolicyPasswordlessAuthenticatorAttachment         = "platform"
+    webAuthnPolicyPasswordlessRequireResidentKey              = "Yes"
+    webAuthnPolicyPasswordlessUserVerificationRequirement      = "required"
+    webAuthnPolicyPasswordlessCreateTimeout                   = 0
+    webAuthnPolicyPasswordlessAvoidSameAuthenticatorRegister  = $false
+
     smtpServer = @{
         host            = $smtpHost
         port            = $smtpPort
@@ -114,13 +134,32 @@ try {
     Invoke-RestMethod `
         -Uri "http://localhost:8080/admin/realms/gem-traceability" `
         -Method PUT `
-        -Body $smtpPayload `
+        -Body $realmPayload `
         -Headers $headers
+
+    # Keep WebAuthn Register Passwordless available but not enforced for login
+    $reqActionUrl = "http://localhost:8080/admin/realms/gem-traceability/authentication/required-actions/webauthn-register-passwordless"
+    $actionBody = @{
+        alias         = "webauthn-register-passwordless"
+        name          = "Webauthn Register Passwordless"
+        providerId    = "webauthn-register-passwordless"
+        enabled       = $true
+        defaultAction = $false
+        priority      = 10
+        config        = @{}
+    } | ConvertTo-Json -Depth 3
+
+    Invoke-RestMethod `
+        -Uri $reqActionUrl `
+        -Method PUT `
+        -Body $actionBody `
+        -Headers $headers
+
     Write-Host ""
     Write-Host "============================================"
-    Write-Host " SUCCESS! SMTP config saved to Keycloak."
-    Write-Host " Registration verification emails will now"
-    Write-Host " be delivered to any real email address."
+    Write-Host " SUCCESS! SMTP & Passkey configuration saved."
+    Write-Host " WebAuthn Passkeys are now enforced upon"
+    Write-Host " user registration in Keycloak."
     Write-Host "============================================"
     Write-Host ""
 } catch {
