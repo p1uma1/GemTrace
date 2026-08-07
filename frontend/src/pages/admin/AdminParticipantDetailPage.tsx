@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { adminApi } from "../../api/endpoints";
 import toast from "react-hot-toast";
+import SepoliaWalletWidget from "../../components/SepoliaWalletWidget";
 
 export default function AdminParticipantDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -51,7 +52,21 @@ export default function AdminParticipantDetailPage() {
           <Row label="Account Type" value={participant.accountType} />
           <Row label="Status" value={participant.accountStatus} />
           <Row label="Country" value={participant.country || "—"} />
+          {participant.blockchainIdentities?.find((b: any) => b.blockchainType === "ETHEREUM")?.walletAddress && (
+            <Row
+              label="Ethereum Wallet"
+              value={participant.blockchainIdentities.find((b: any) => b.blockchainType === "ETHEREUM").walletAddress}
+            />
+          )}
         </div>
+
+        {participant.blockchainIdentities?.find((b: any) => b.blockchainType === "ETHEREUM")?.walletAddress && (
+          <SepoliaWalletWidget
+            walletAddress={participant.blockchainIdentities.find((b: any) => b.blockchainType === "ETHEREUM").walletAddress}
+            userEmail={participant.email}
+            accountStatus={participant.accountStatus}
+          />
+        )}
 
         <h2 style={styles.sub}>Role Requests</h2>
         {!participant.roleRequests || participant.roleRequests.length === 0 ? (
