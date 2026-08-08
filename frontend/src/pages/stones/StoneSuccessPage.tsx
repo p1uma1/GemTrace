@@ -1,14 +1,15 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageLayout from "../../components/PageLayout";
-import { PrimaryButton, SecondaryButton } from "../../components/FormField";
+import { SecondaryButton } from "../../components/FormField";
 
 export default function StoneSuccessPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const gemstone = (location.state as any)?.gemstone;
+  // GemChain returns a GemRegistrationRequestView
+  const registration = (location.state as any)?.registration;
 
-  if (!gemstone) {
+  if (!registration) {
     // Direct navigation without state (e.g. page refresh) — nothing to show
     navigate("/stones");
     return null;
@@ -23,40 +24,39 @@ export default function StoneSuccessPage() {
           </svg>
         </div>
 
-        <h1 style={styles.title}>Your stone has been created</h1>
+        <h1 style={styles.title}>Registered on GemChain!</h1>
         <p style={styles.subtitle}>
-          Your gemstone record has been saved. A blockchain identity will be assigned once that capability
-          ships in a future phase.
+          Your gem registration request has been submitted to GemChain. Once an authorized
+          operator reviews and mints it, you will receive a blockchain passport for this gem.
         </p>
 
-        <p style={styles.code}>Gemstone Code: {gemstone.gemstoneCode}</p>
+        <p style={styles.code}>Request Code: {registration.requestCode ?? registration.id?.slice(0, 8).toUpperCase()}</p>
 
         <div style={styles.actions}>
           <SecondaryButton onClick={() => navigate("/stones")}>Return to Stones</SecondaryButton>
-          <PrimaryButton onClick={() => navigate(`/stones/${gemstone.id}`)}>Go to Stone</PrimaryButton>
         </div>
 
         <div style={styles.card}>
           <div style={styles.cardThumb}>💎</div>
           <div style={styles.cardBody}>
-            <p style={styles.cardTitle}>{gemstone.gemSpecies}</p>
-            <p style={styles.cardSubtitle}>{gemstone.stoneReferenceNumber}</p>
+            <p style={styles.cardTitle}>{registration.gemstoneType}</p>
+            <p style={styles.cardSubtitle}>{registration.originDescription}</p>
             <div style={styles.cardRow}>
               <div>
                 <p style={styles.cardLabel}>WEIGHT</p>
-                <p style={styles.cardValue}>{gemstone.weight}{gemstone.weightUnit}</p>
+                <p style={styles.cardValue}>{registration.weightCarats ? `${registration.weightCarats} ct` : "—"}</p>
               </div>
               <div>
                 <p style={styles.cardLabel}>SHAPE</p>
-                <p style={styles.cardValue}>{gemstone.shape}</p>
+                <p style={styles.cardValue}>{registration.shape || "—"}</p>
               </div>
               <div>
-                <p style={styles.cardLabel}>ORIGIN</p>
-                <p style={styles.cardValue}>{gemstone.locationOfMine || "—"}</p>
+                <p style={styles.cardLabel}>COUNTRY</p>
+                <p style={styles.cardValue}>{registration.mineCountry || "—"}</p>
               </div>
               <div>
                 <p style={styles.cardLabel}>COLOUR</p>
-                <p style={styles.cardValue}>{gemstone.colour}</p>
+                <p style={styles.cardValue}>{registration.color || "—"}</p>
               </div>
             </div>
           </div>

@@ -144,6 +144,9 @@ export class ParticipantService {
   }
 
   async getParticipantById(id: string) {
+    if (!id || id === "all" || id === "pending") {
+      throw new NotFoundError("Invalid participant ID");
+    }
     const p = await this.repo.findOne({
       where: { id },
       relations: ["roleRequests", "memberships", "blockchainIdentities"],
