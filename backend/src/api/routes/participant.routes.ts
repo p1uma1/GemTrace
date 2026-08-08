@@ -36,4 +36,16 @@ router.post("/me/submit-for-review", authenticate, async (req: Request, res: Res
   } catch (e) { next(e); }
 });
 
+router.post("/me/wallet", authenticate, async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { walletAddress } = req.body;
+    if (!walletAddress || typeof walletAddress !== "string") {
+      res.status(400).json({ message: "walletAddress is required" });
+      return;
+    }
+    const result = await service.attachWalletAddress(req.user!.sub, walletAddress);
+    res.json(result);
+  } catch (e) { next(e); }
+});
+
 export default router;

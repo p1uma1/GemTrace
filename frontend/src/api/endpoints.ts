@@ -5,6 +5,7 @@ export const participantApi = {
   getMe: () => api.get("/participants/me"),
   updateMe: (data: unknown) => api.put("/participants/me", data),
   submitForReview: () => api.post("/participants/me/submit-for-review"),
+  attachWallet: (walletAddress: string) => api.post("/participants/me/wallet", { walletAddress }),
 };
 
 export const roleRequestApi = {

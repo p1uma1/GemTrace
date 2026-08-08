@@ -10,11 +10,12 @@
  */
 
 import axios from "axios";
+import toast from "react-hot-toast";
 import { participantApi } from "./endpoints";
 import {
-  signTransactionWithPasskey,
   getSavedWalletPasskey,
   registerWalletPasskey,
+  signMessageWithWalletAndPasskey,
 } from "../lib/sepoliaPasskeyWallet";
 
 export const GEMCHAIN_BASE_URL =
@@ -46,11 +47,33 @@ export async function getParticipantWalletAddress(): Promise<string> {
 }
 
 /**
- * Direct WebAuthn Passkey SIWE authentication to GemChain:
- * Prompts user for Touch ID / Face ID / Windows Hello biometric verification.
+ * Protocol numeric role code mapping for external GemChain API:
+ * 1 = Miner (miner)
+ * 2 = Cutter (cutter)
+ * 3 = Lab (lab)
+ * 4 = Trader (trader)
+ * 5 = Retailer (retailer)
+ * 6 = Treater (treater)
+ * 7 = Auditor (auditor)
  */
-export async function siweLoginWithPasskey(): Promise<{ walletAddress: string }> {
-  const walletAddress = await getParticipantWalletAddress();
+export const INDUSTRY_ROLE_TO_PROTOCOL_CODE: Record<string, number> = {
+  MINER: 1,
+  CUTTER: 2,
+  GEM_LAB: 3,
+  TRADER: 4,
+  RETAILER: 5,
+  JEWELLER: 5,
+  TREATER: 6,
+  AUDITOR: 7,
+};
+
+/**
+ * Direct WebAuthn Passkey SIWE authentication to GemChain:
+ * Prompts user for Touch ID / Face ID / Windows Hello biometric verification,
+ * then signs the SIWE challenge with the wallet's key for external API verification.
+ */
+export async function siweLoginWithPasskey(targetWalletAddress?: string): Promise<{ walletAddress: string }> {
+  const walletAddress = targetWalletAddress || (await getParticipantWalletAddress());
 
   // Ensure passkey credential is saved on device (register if first time)
   let passkeyData = getSavedWalletPasskey(walletAddress);
@@ -70,39 +93,67 @@ export async function siweLoginWithPasskey(): Promise<{ walletAddress: string }>
 
   const { nonce, issuedAt, message } = nonceRes.data;
 
-  // Step 2 — Request biometric passkey authorization from user
-  const passkeyRes = await signTransactionWithPasskey(
+  // Step 2 — Prompt biometric Passkey authorization & sign SIWE message
+  const signRes = await signMessageWithWalletAndPasskey(
     walletAddress,
     message
   );
 
-  if (!passkeyRes.authorized) {
+  if (!signRes.authorized) {
     throw new Error("Passkey biometric verification was cancelled or failed.");
   }
 
-  // Step 3 — Send passkey assertion signature to GemChain for verification
+  // Step 3 — Send SIWE signature to GemChain for verification
   // GemChain sets the `gemchain_session` cookie directly on browser
   const verifyRes = await gemchain.post<{ walletAddress: string }>("/auth/verify", {
     walletAddress,
     nonce,
     issuedAt,
-    signature: passkeyRes.signature,
+    signature: signRes.signature,
   });
 
   return verifyRes.data;
 }
 
 /**
- * Ensures browser has a active session cookie on GemChain.
+ * Ensures browser has an active session cookie on GemChain.
  */
-export async function ensureGemChainSession(): Promise<void> {
+export async function ensureGemChainSession(walletAddress?: string): Promise<void> {
   try {
     await gemchain.get("/auth/me");
   } catch (err: any) {
-    if (err?.response?.status === 401 || err?.response?.status === 403) {
-      await siweLoginWithPasskey();
-    } else {
-      await siweLoginWithPasskey();
+    toast("GemChain session required. Please authenticate with Touch ID / Face ID...", {
+      icon: "🔑",
+    });
+    await siweLoginWithPasskey(walletAddress);
+  }
+}
+
+/**
+ * Submits a role application directly to GemChain's `/roles/applications` endpoint.
+ */
+export async function submitRoleApplicationToGemChain(requestedRole: number): Promise<any> {
+  const res = await gemchain.post("/roles/applications", {
+    requestedRole,
+    notes: "Approved participant role from GemTrace Platform",
+  });
+  return res.data;
+}
+
+/**
+ * Registers all approved roles for the participant on GemChain external API.
+ */
+export async function registerApprovedRolesOnGemChain(approvedRoles: string[], walletAddress?: string): Promise<void> {
+  await ensureGemChainSession(walletAddress);
+
+  for (const roleStr of approvedRoles) {
+    const code = INDUSTRY_ROLE_TO_PROTOCOL_CODE[roleStr];
+    if (code !== undefined) {
+      try {
+        await submitRoleApplicationToGemChain(code);
+      } catch (err: any) {
+        console.warn(`Role ${roleStr} (code ${code}) application submit issue:`, err?.response?.data || err.message);
+      }
     }
   }
 }

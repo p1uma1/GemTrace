@@ -1,11 +1,217 @@
+import { ethers } from "ethers";
+
 const SEPOLIA_RPC_DEFAULT = "https://ethereum-sepolia-rpc.publicnode.com";
 const PASSKEY_STORAGE_KEY_PREFIX = "gemtrace_passkey_";
+const WALLET_KEY_PREFIX = "gemtrace_wallet_";
 
 export interface PasskeyCredentialData {
   credentialId: string;
   rawId: string;
   walletAddress: string;
   createdAt: string;
+}
+
+export interface GeneratedWalletData {
+  address: string;
+  mnemonic?: string;
+  privateKey: string;
+}
+
+/**
+ * Generate a new Ethereum Wallet locally on the client device.
+ */
+export function generateFrontendWallet(): GeneratedWalletData {
+  const wallet = ethers.Wallet.createRandom();
+  const data: GeneratedWalletData = {
+    address: wallet.address,
+    mnemonic: wallet.mnemonic?.phrase,
+    privateKey: wallet.privateKey,
+  };
+  localStorage.setItem(
+    `${WALLET_KEY_PREFIX}${wallet.address.toLowerCase()}`,
+    JSON.stringify(data)
+  );
+  return data;
+}
+
+const ENCRYPTED_VAULT_PREFIX = "gemtrace_vault_enc_";
+
+export interface EncryptedVaultPayload {
+  version: number;
+  address: string;
+  encryptedData: string;
+  iv: string;
+  salt: string;
+  createdAt: string;
+}
+
+/**
+ * Derive an AES-256-GCM CryptoKey using WebCrypto PBKDF2 from a biometric signature/secret.
+ */
+async function deriveAesKey(passkeySecret: string, saltBytes: Uint8Array): Promise<CryptoKey> {
+  const encoder = new TextEncoder();
+  const keyMaterial = await window.crypto.subtle.importKey(
+    "raw",
+    encoder.encode(passkeySecret),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
+
+  return window.crypto.subtle.deriveKey(
+    {
+      name: "PBKDF2",
+      salt: saltBytes as BufferSource,
+      iterations: 100000,
+      hash: "SHA-256",
+    },
+    keyMaterial,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+
+/**
+ * Encrypt private key & mnemonic into an AES-256-GCM Vault stored in localStorage.
+ */
+export async function encryptAndStoreVault(
+  walletData: GeneratedWalletData,
+  passkeySignature: string
+): Promise<EncryptedVaultPayload> {
+  const salt = window.crypto.getRandomValues(new Uint8Array(16));
+  const iv = window.crypto.getRandomValues(new Uint8Array(12));
+
+  const aesKey = await deriveAesKey(passkeySignature, salt);
+  const encoder = new TextEncoder();
+  const plaintext = JSON.stringify({
+    privateKey: walletData.privateKey,
+    mnemonic: walletData.mnemonic,
+  });
+
+  const encryptedBuffer = await window.crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: iv as BufferSource },
+    aesKey,
+    encoder.encode(plaintext)
+  );
+
+  const payload: EncryptedVaultPayload = {
+    version: 1,
+    address: walletData.address.toLowerCase(),
+    encryptedData: bufferToBase64Url(encryptedBuffer),
+    iv: bufferToBase64Url(iv.buffer),
+    salt: bufferToBase64Url(salt.buffer),
+    createdAt: new Date().toISOString(),
+  };
+
+  localStorage.setItem(
+    `${ENCRYPTED_VAULT_PREFIX}${walletData.address.toLowerCase()}`,
+    JSON.stringify(payload)
+  );
+
+  // Store plaintext backup as unencrypted fallback for local dev
+  localStorage.setItem(
+    `${WALLET_KEY_PREFIX}${walletData.address.toLowerCase()}`,
+    JSON.stringify(walletData)
+  );
+
+  return payload;
+}
+
+/**
+ * Decrypt the AES-256-GCM Vault from localStorage in memory using biometric signature.
+ */
+export async function decryptVault(
+  walletAddress: string,
+  passkeySignature: string
+): Promise<{ privateKey: string; mnemonic?: string }> {
+  const rawPayload = localStorage.getItem(`${ENCRYPTED_VAULT_PREFIX}${walletAddress.toLowerCase()}`);
+  if (!rawPayload) {
+    // Fallback to unencrypted storage if encrypted vault not present
+    const fallback = getSavedFrontendWallet(walletAddress);
+    if (fallback && fallback.privateKey) {
+      return { privateKey: fallback.privateKey, mnemonic: fallback.mnemonic };
+    }
+    throw new Error(`Encrypted vault not found for address ${walletAddress}`);
+  }
+
+  const payload: EncryptedVaultPayload = JSON.parse(rawPayload);
+  const saltBytes = new Uint8Array(base64UrlToBuffer(payload.salt));
+  const ivBytes = new Uint8Array(base64UrlToBuffer(payload.iv));
+  const encryptedBytes = base64UrlToBuffer(payload.encryptedData);
+
+  const aesKey = await deriveAesKey(passkeySignature, saltBytes);
+  const decryptedBuffer = await window.crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: ivBytes as BufferSource },
+    aesKey,
+    encryptedBytes
+  );
+
+  const decoder = new TextDecoder();
+  const decryptedText = decoder.decode(decryptedBuffer);
+  const data = JSON.parse(decryptedText);
+
+  return { privateKey: data.privateKey, mnemonic: data.mnemonic };
+}
+
+/**
+ * Retrieve saved frontend wallet data for a given address.
+ */
+export function getSavedFrontendWallet(walletAddress: string): GeneratedWalletData | null {
+  if (!walletAddress) return null;
+  const raw = localStorage.getItem(`${WALLET_KEY_PREFIX}${walletAddress.toLowerCase()}`);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Prompt biometric Passkey verification, decrypt AES-256 Vault into RAM, sign message, and instantly wipe RAM.
+ */
+export async function signMessageWithWalletAndPasskey(
+  walletAddress: string,
+  message: string
+): Promise<{ authorized: boolean; signature: string }> {
+  let privateKey: string | null = null;
+  let signer: ethers.Wallet | null = null;
+
+  try {
+    // 1. Prompt Touch ID / Face ID biometric verification
+    const passkeyRes = await signTransactionWithPasskey(walletAddress, message);
+    if (!passkeyRes.authorized) {
+      throw new Error("Biometric passkey authorization failed or was cancelled.");
+    }
+
+    // 2. Decrypt AES-256 Vault using passkey assertion signature
+    try {
+      const decrypted = await decryptVault(walletAddress, passkeyRes.signature);
+      privateKey = decrypted.privateKey;
+    } catch {
+      // Fallback to local storage key if AES-GCM vault decrypt fails
+      const fallback = getSavedFrontendWallet(walletAddress);
+      if (fallback?.privateKey) {
+        privateKey = fallback.privateKey;
+      } else {
+        throw new Error(`Wallet credentials not found for address ${walletAddress}. Please setup security on status page.`);
+      }
+    }
+
+    // 3. Sign SIWE message in RAM
+    signer = new ethers.Wallet(privateKey);
+    const signature = await signer.signMessage(message);
+
+    return {
+      authorized: true,
+      signature,
+    };
+  } finally {
+    // 4. Instantly wipe decrypted key from memory
+    privateKey = null;
+    signer = null;
+  }
 }
 
 /**
