@@ -254,6 +254,66 @@ export async function getOnChainPassport(gemId: string): Promise<OnChainPassport
 }
 
 /**
+ * Helper to convert a File object to a Base64 string.
+ */
+export function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      // Strip data URL prefix e.g. "data:application/pdf;base64,"
+      const base64 = result.includes(",") ? result.split(",")[1] : result;
+      resolve(base64);
+    };
+    reader.onerror = (err) => reject(err);
+    reader.readAsDataURL(file);
+  });
+}
+
+export interface UploadFileResult {
+  id: string;
+  ownerAddress: string;
+  category: "csr" | "kyc" | "lab-report";
+  originalName: string;
+  storedName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+/**
+ * Uploads a document/file to GemChain (POST /uploads).
+ */
+export async function uploadFileToGemChain(
+  file: File,
+  category: "csr" | "kyc" | "lab-report" = "csr"
+): Promise<UploadFileResult> {
+  await ensureGemChainSession();
+  const dataBase64 = await fileToBase64(file);
+  const res = await gemchain.post<UploadFileResult>("/uploads", {
+    category,
+    fileName: file.name,
+    mimeType: file.type || "application/octet-stream",
+    dataBase64,
+  });
+  return res.data;
+}
+
+/**
+ * Attaches an uploaded file to a registration request (POST /registration-requests/:id/documents).
+ */
+export async function attachDocumentToRegistrationRequest(
+  registrationId: string,
+  fileId: string
+): Promise<{ id: string; registrationId: string; fileId: string; createdAt: string }> {
+  await ensureGemChainSession();
+  const res = await gemchain.post(`/registration-requests/${registrationId}/documents`, {
+    fileId,
+  });
+  return res.data;
+}
+
+/**
  * Fetches all Gem Registration Requests submitted by the current authenticated user's wallet address.
  * Endpoint: GET /registration-requests/mine (Auth cookie required)
  */

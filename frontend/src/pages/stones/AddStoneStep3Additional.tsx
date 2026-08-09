@@ -8,6 +8,8 @@ import { clearStoneDraft } from "../../lib/stoneWizardDraft";
 
 interface FormData {
   csrFileName?: string;
+  csrMimeType?: string;
+  csrDataBase64?: string;
   partnerOrganization?: string;
   story?: string;
   organizationInformation?: string;
@@ -25,8 +27,19 @@ export default function AddStoneStep3Additional() {
 
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    setFileName(file?.name);
-    setValue("csrFileName", file?.name || "");
+    if (!file) return;
+
+    setFileName(file.name);
+    setValue("csrFileName", file.name);
+    setValue("csrMimeType", file.type || "application/octet-stream");
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      const base64 = result.includes(",") ? result.split(",")[1] : result;
+      setValue("csrDataBase64", base64);
+    };
+    reader.readAsDataURL(file);
   };
 
   const onSubmit = (data: FormData) => {
@@ -44,9 +57,9 @@ export default function AddStoneStep3Additional() {
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
 
           <FieldRow>
-            <FormField id="csrFileName" label="Upload CSR Image/Video" hint="Optional — no file is stored yet">
+            <FormField id="csrFileName" label="Upload CSR Compliance Document" hint="Optional — uploaded to GemChain protocol">
               <input id="csrFileName" type="file" style={inputStyle} onChange={onFileChange} />
-              {fileName && <span style={styles.fileChip}>{fileName}</span>}
+              {fileName && <span style={styles.fileChip}>📄 {fileName}</span>}
             </FormField>
             <FormField id="partnerOrganization" label="Partner Organization" hint="Optional">
               <input id="partnerOrganization" type="text" style={inputStyle} placeholder="Please add partner organisation" {...register("partnerOrganization")} />

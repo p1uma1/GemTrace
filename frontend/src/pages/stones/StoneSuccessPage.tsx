@@ -112,6 +112,26 @@ export default function StoneSuccessPage() {
           </div>
         )}
 
+        {/* Attached Compliance Documents List */}
+        {(registration as any)?.documents && (registration as any).documents.length > 0 && (
+          <div style={styles.documentsBox}>
+            <p style={styles.documentsTitle}>📑 Attached CSR Compliance Documents</p>
+            {(registration as any).documents.map((doc: any) => (
+              <div key={doc.id} style={styles.documentRow}>
+                <span>📄 Document ID: {doc.fileId.slice(0, 8)}...</span>
+                <a
+                  href={`http://localhost:3100/uploads/${doc.fileId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={styles.downloadLink}
+                >
+                  Download File ↗
+                </a>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div style={styles.card}>
           <div style={styles.cardThumb}>💎</div>
           <div style={styles.cardBody}>
@@ -237,6 +257,36 @@ const styles: Record<string, React.CSSProperties> = {
     color: "#0284c7",
     textDecoration: "none",
     fontWeight: 600,
+  },
+  documentsBox: {
+    width: "100%",
+    maxWidth: 360,
+    border: "1px solid var(--color-border)",
+    backgroundColor: "var(--color-surface)",
+    borderRadius: "var(--radius-lg)",
+    padding: "var(--space-4)",
+    marginBottom: "var(--space-6)",
+    textAlign: "left" as const,
+  },
+  documentsTitle: {
+    fontSize: "var(--text-xs)",
+    fontWeight: 700,
+    color: "var(--color-text-secondary)",
+    marginBottom: "var(--space-2)",
+    textTransform: "uppercase" as const,
+  },
+  documentRow: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontSize: "var(--text-xs)",
+    padding: "var(--space-2) 0",
+    borderBottom: "1px dashed var(--color-border)",
+  },
+  downloadLink: {
+    color: "#2563eb",
+    fontWeight: 600,
+    textDecoration: "none",
   },
   actions: {
     display: "flex",

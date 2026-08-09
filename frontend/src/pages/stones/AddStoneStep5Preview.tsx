@@ -3,7 +3,12 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import AddStoneLayout from "./AddStoneLayout";
 import WizardFooterActions from "./WizardFooterActions";
-import { submitGemRegistration, type GemRegistrationInput } from "../../api/gemchain";
+import {
+  submitGemRegistration,
+  uploadFileToGemChain,
+  attachDocumentToRegistrationRequest,
+  type GemRegistrationInput,
+} from "../../api/gemchain";
 import { clearStoneDraft } from "../../lib/stoneWizardDraft";
 
 interface SectionProps {
@@ -93,8 +98,6 @@ export default function AddStoneStep5Preview() {
       /**
        * Build the GemChain /registration-requests payload.
        * All fields map 1-to-1 with GemRegistrationInput / GemChain's API.
-       * Lab, CSR, and tracer data from steps 2–4 are stored locally only
-       * (GemChain's registration-requests endpoint doesn't have fields for them).
        */
       const payload: GemRegistrationInput = {
         // --- required ---
@@ -121,7 +124,33 @@ export default function AddStoneStep5Preview() {
         notes: step1.notes || undefined,
       };
 
+      // 1. Submit Gem Registration Request
       const registration = await submitGemRegistration(payload);
+
+      // 2. If a CSR compliance document was selected in Step 3, upload and attach it
+      if (step3.csrFileName && step3.csrDataBase64) {
+        try {
+          // Reconstruct File object from base64 string
+          const byteCharacters = atob(step3.csrDataBase64);
+          const byteNumbers = new Array(byteCharacters.length);
+          for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+          }
+          const byteArray = new Uint8Array(byteNumbers);
+          const fileObj = new File([byteArray], step3.csrFileName, {
+            type: step3.csrMimeType || "application/octet-stream",
+          });
+
+          // Upload file to POST /uploads
+          const uploadRes = await uploadFileToGemChain(fileObj, "csr");
+
+          // Attach file to request POST /registration-requests/:id/documents
+          await attachDocumentToRegistrationRequest(registration.id, uploadRes.id);
+        } catch (uploadErr: any) {
+          console.warn("Could not attach CSR document:", uploadErr);
+        }
+      }
+
       clearStoneDraft();
 
       toast.success(
