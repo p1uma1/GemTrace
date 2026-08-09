@@ -1,19 +1,49 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageLayout from "../../components/PageLayout";
 import { SecondaryButton } from "../../components/FormField";
+import {
+  getRegistrationRequestDetail,
+  getOnChainPassport,
+  type GemRegistrationResult,
+  type PassportData,
+} from "../../api/gemchain";
 
 export default function StoneSuccessPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  // GemChain returns a GemRegistrationRequestView
-  const registration = (location.state as any)?.registration;
+  const initialRegistration = (location.state as any)?.registration;
+
+  const [registration, setRegistration] = useState<GemRegistrationResult | null>(initialRegistration || null);
+  const [passport, setPassport] = useState<PassportData | null>(null);
+
+  useEffect(() => {
+    if (!initialRegistration?.id) return;
+
+    // 1. Fetch registration request detail (GET /registration-requests/:id)
+    getRegistrationRequestDetail(initialRegistration.id)
+      .then(async (detail) => {
+        setRegistration(detail);
+
+        // 2. If mintedGemId is available (e.g. 0x...), fetch public passport details (GET /passports/:gemId)
+        if (detail.mintedGemId) {
+          try {
+            const passportRes = await getOnChainPassport(detail.mintedGemId);
+            setPassport(passportRes.passport);
+          } catch (err) {
+            console.warn("Could not fetch on-chain passport:", err);
+          }
+        }
+      })
+      .catch((err) => console.warn("Could not refresh registration detail:", err));
+  }, [initialRegistration?.id]);
 
   if (!registration) {
-    // Direct navigation without state (e.g. page refresh) — nothing to show
     navigate("/stones");
     return null;
   }
+
+  const isMinted = Boolean(registration.mintedGemId);
 
   return (
     <PageLayout maxWidth="var(--container-md)">
@@ -26,15 +56,61 @@ export default function StoneSuccessPage() {
 
         <h1 style={styles.title}>Registered on GemChain!</h1>
         <p style={styles.subtitle}>
-          Your gem registration request has been submitted to GemChain. Once an authorized
-          operator reviews and mints it, you will receive a blockchain passport for this gem.
+          Your gem registration request has been submitted to GemChain.
         </p>
 
-        <p style={styles.code}>Request Code: {registration.requestCode ?? registration.id?.slice(0, 8).toUpperCase()}</p>
+        {/* Status indicator badge */}
+        <div style={{ marginBottom: "var(--space-4)" }}>
+          {isMinted ? (
+            <span style={styles.mintedBadge}>✨ Minted On-Chain (GemID: {registration.mintedGemId?.slice(0, 10)}...)</span>
+          ) : (
+            <span style={styles.pendingBadge}>⏳ Pending Operator On-Chain Minting</span>
+          )}
+        </div>
+
+        <p style={styles.code}>Request Code: {registration.requestCode ?? `GR-${registration.id?.slice(0, 8).toUpperCase()}`}</p>
 
         <div style={styles.actions}>
           <SecondaryButton onClick={() => navigate("/stones")}>Return to Stones</SecondaryButton>
         </div>
+
+        {/* On-Chain Passport Box if Minted */}
+        {passport && (
+          <div style={styles.passportBox}>
+            <div style={styles.passportHeader}>
+              <span>📜 Sepolia Ethereum Passport</span>
+              <span style={{ fontSize: "12px", color: "#16a34a" }}>Token #{passport.tokenId}</span>
+            </div>
+            <div style={styles.passportGrid}>
+              <div>
+                <span style={styles.cardLabel}>ON-CHAIN GEM ID</span>
+                <p style={styles.monoText}>{passport.gemId.slice(0, 12)}...</p>
+              </div>
+              <div>
+                <span style={styles.cardLabel}>OWNER</span>
+                <p style={styles.monoText}>{passport.owner.slice(0, 10)}...</p>
+              </div>
+              <div>
+                <span style={styles.cardLabel}>CUSTODIAN</span>
+                <p style={styles.monoText}>{passport.custodian.slice(0, 10)}...</p>
+              </div>
+              <div>
+                <span style={styles.cardLabel}>LIFECYCLE STATE</span>
+                <p style={styles.cardValue}>{["Rough", "Split", "Cut", "Polished"][passport.state] || "Rough"}</p>
+              </div>
+            </div>
+            {passport.ethTxHash && (
+              <a
+                href={`https://sepolia.etherscan.io/tx/${passport.ethTxHash}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={styles.link}
+              >
+                View Mint Transaction on Etherscan ↗
+              </a>
+            )}
+          </div>
+        )}
 
         <div style={styles.card}>
           <div style={styles.cardThumb}>💎</div>
@@ -103,6 +179,64 @@ const styles: Record<string, React.CSSProperties> = {
     color: "var(--color-text-primary)",
     fontFamily: "var(--font-mono, monospace)",
     marginBottom: "var(--space-8)",
+  },
+  pendingBadge: {
+    padding: "4px 12px",
+    backgroundColor: "#eff6ff",
+    color: "#2563eb",
+    border: "1px solid #bfdbfe",
+    borderRadius: "999px",
+    fontSize: "var(--text-xs)",
+    fontWeight: 600,
+  },
+  mintedBadge: {
+    padding: "4px 12px",
+    backgroundColor: "#f0fdf4",
+    color: "#16a34a",
+    border: "1px solid #bbf7d0",
+    borderRadius: "999px",
+    fontSize: "var(--text-xs)",
+    fontWeight: 600,
+  },
+  passportBox: {
+    width: "100%",
+    maxWidth: 360,
+    border: "1px solid #bbf7d0",
+    backgroundColor: "#f0fdf4",
+    borderRadius: "var(--radius-lg)",
+    padding: "var(--space-4)",
+    marginBottom: "var(--space-6)",
+    textAlign: "left" as const,
+  },
+  passportHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontWeight: 700,
+    fontSize: "var(--text-xs)",
+    color: "#15803d",
+    marginBottom: "var(--space-3)",
+    textTransform: "uppercase" as const,
+    letterSpacing: "0.05em",
+  },
+  passportGrid: {
+    display: "grid",
+    gridTemplateColumns: "1fr 1fr",
+    gap: "var(--space-3)",
+  },
+  monoText: {
+    fontFamily: "monospace",
+    fontSize: "var(--text-xs)",
+    fontWeight: 600,
+    color: "var(--color-text-primary)",
+  },
+  link: {
+    display: "inline-block",
+    marginTop: "var(--space-3)",
+    fontSize: "var(--text-xs)",
+    color: "#0284c7",
+    textDecoration: "none",
+    fontWeight: 600,
   },
   actions: {
     display: "flex",

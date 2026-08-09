@@ -202,6 +202,22 @@ export interface GemRegistrationResult {
   transparency?: string | null;
 }
 
+export interface PassportData {
+  gemId: string;
+  tokenId: string;
+  owner: string;
+  custodian: string;
+  state: number; // 0 = Rough, 1 = Split, 2 = Cut, 3 = Polished
+  mintedAt: string;
+  ethTxHash?: string;
+}
+
+export interface OnChainPassportResult {
+  passport: PassportData | null;
+  certificates: any[];
+  children: any[];
+}
+
 /**
  * Submits gem registration directly to GemChain's /registration-requests endpoint.
  */
@@ -213,6 +229,37 @@ export async function submitGemRegistration(
     "/registration-requests",
     input
   );
+  return res.data;
+}
+
+/**
+ * Fetches a single Gem Registration Request by UUID from GemChain (Auth required).
+ * Check `mintedGemId`:
+ *   - null: Pending / Unminted in database
+ *   - "0x...": Minted On-Chain on Sepolia Ethereum
+ */
+export async function getRegistrationRequestDetail(id: string): Promise<GemRegistrationResult> {
+  await ensureGemChainSession();
+  const res = await gemchain.get<GemRegistrationResult>(`/registration-requests/${id}`);
+  return res.data;
+}
+
+/**
+ * Fetches full on-chain passport details by 32-byte gemId (Public endpoint, no auth required).
+ * Returns owner, custodian, state, mintedAt timestamp, and ethTxHash.
+ */
+export async function getOnChainPassport(gemId: string): Promise<OnChainPassportResult> {
+  const res = await gemchain.get<OnChainPassportResult>(`/passports/${gemId}`);
+  return res.data;
+}
+
+/**
+ * Fetches all Gem Registration Requests submitted by the current authenticated user's wallet address.
+ * Endpoint: GET /registration-requests/mine (Auth cookie required)
+ */
+export async function getMyRegistrationRequests(): Promise<GemRegistrationResult[]> {
+  await ensureGemChainSession();
+  const res = await gemchain.get<GemRegistrationResult[]>("/registration-requests/mine");
   return res.data;
 }
 

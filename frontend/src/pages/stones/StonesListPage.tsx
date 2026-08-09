@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
 import PageLayout from "../../components/PageLayout";
 import { PrimaryButton } from "../../components/FormField";
 import { gemstoneApi } from "../../api/endpoints";
+import { getMyRegistrationRequests, type GemRegistrationResult } from "../../api/gemchain";
 import { clearStoneDraft } from "../../lib/stoneWizardDraft";
 import { Gem } from "lucide-react";
 
@@ -22,14 +22,14 @@ interface Gemstone {
 export default function StonesListPage() {
   const navigate = useNavigate();
   const [stones, setStones] = useState<Gemstone[] | null>(null);
+  const [gemchainRequests, setGemchainRequests] = useState<GemRegistrationResult[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    gemstoneApi
-      .getAll()
-      .then((res) => setStones(res.data))
-      .catch((e) => toast.error(e?.message || "Failed to load stones"))
-      .finally(() => setLoading(false));
+    Promise.all([
+      gemstoneApi.getAll().then((res) => setStones(res.data)).catch(() => []),
+      getMyRegistrationRequests().then((data) => setGemchainRequests(data)).catch(() => []),
+    ]).finally(() => setLoading(false));
   }, []);
 
   const startNewStone = () => {
@@ -53,35 +53,84 @@ export default function StonesListPage() {
 
       {loading ? (
         <p style={styles.muted}>Loading your stones…</p>
-      ) : !stones || stones.length === 0 ? (
+      ) : (!stones || stones.length === 0) && gemchainRequests.length === 0 ? (
         <div style={styles.emptyState}>
           <div style={styles.emptyIcon}><Gem size={40} color="#71717A" /></div>
           <p style={styles.emptyTitle}>No stones yet</p>
           <p style={styles.muted}>Add your first gemstone to start building its record.</p>
         </div>
       ) : (
-        <div style={styles.grid}>
-          {stones.map((stone) => (
-            <button
-              key={stone.id}
-              style={styles.card}
-              onClick={() => navigate(`/stones/${stone.id}`)}
-            >
-              <div style={styles.cardThumb}>
-                <Gem size={40} color="#18181B" />
+        <>
+          {/* GemChain Registration Requests Section */}
+          {gemchainRequests && gemchainRequests.length > 0 && (
+            <div style={{ marginBottom: "var(--space-8)" }}>
+              <h2 style={{ fontSize: "var(--text-lg)", fontFamily: "var(--font-serif)", marginBottom: "var(--space-4)" }}>
+                GemChain Protocol Registration Requests
+              </h2>
+              <div style={styles.grid}>
+                {gemchainRequests.map((req) => (
+                  <div
+                    key={req.id}
+                    style={{ ...styles.card, cursor: "pointer" }}
+                    onClick={() => navigate("/stones/success", { state: { registration: req } })}
+                  >
+                    <div style={styles.cardThumb}>💎</div>
+                    <div style={styles.cardBody}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
+                        <span style={styles.cardTitle}>{req.gemstoneType}</span>
+                        {req.mintedGemId ? (
+                          <span style={{ fontSize: "10px", fontWeight: 600, color: "#16a34a", backgroundColor: "#f0fdf4", border: "1px solid #bbf7d0", padding: "2px 6px", borderRadius: "999px" }}>
+                            Minted
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: "10px", fontWeight: 600, color: "#2563eb", backgroundColor: "#eff6ff", border: "1px solid #bfdbfe", padding: "2px 6px", borderRadius: "999px" }}>
+                            Pending
+                          </span>
+                        )}
+                      </div>
+                      <p style={styles.cardSubtitle}>
+                        {req.requestCode ?? `GR-${req.id.slice(0, 8).toUpperCase()}`}
+                      </p>
+                      <p style={styles.cardDate}>
+                        {new Date(req.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div style={styles.cardBody}>
-                <p style={styles.cardTitle}>
-                  {stone.gemSpecies} · {stone.weight}{stone.weightUnit}
-                </p>
-                <p style={styles.cardSubtitle}>{stone.stoneReferenceNumber}</p>
-                <p style={styles.cardDate}>
-                  {new Date(stone.createdAt).toLocaleDateString()}
-                </p>
+            </div>
+          )}
+
+          {stones && stones.length > 0 && (
+            <div>
+              <h2 style={{ fontSize: "var(--text-lg)", fontFamily: "var(--font-serif)", marginBottom: "var(--space-4)" }}>
+                GemTrace Records
+              </h2>
+              <div style={styles.grid}>
+                {stones.map((stone) => (
+                  <button
+                    key={stone.id}
+                    style={styles.card}
+                    onClick={() => navigate(`/stones/${stone.id}`)}
+                  >
+                    <div style={styles.cardThumb}>
+                      <Gem size={40} color="#18181B" />
+                    </div>
+                    <div style={styles.cardBody}>
+                      <p style={styles.cardTitle}>
+                        {stone.gemSpecies} · {stone.weight}{stone.weightUnit}
+                      </p>
+                      <p style={styles.cardSubtitle}>{stone.stoneReferenceNumber}</p>
+                      <p style={styles.cardDate}>
+                        {new Date(stone.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </button>
+                ))}
               </div>
-            </button>
-          ))}
-        </div>
+            </div>
+          )}
+        </>
       )}
     </PageLayout>
   );
