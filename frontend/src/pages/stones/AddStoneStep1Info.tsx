@@ -8,23 +8,75 @@ import { FormField, FieldRow, inputStyle, selectStyle, PrimaryButton } from "../
 import { COUNTRIES } from "../../lib/countries";
 import { SHAPES, GEM_SPECIES, COLOURS, TRANSPARENCY_OPTIONS } from "../../lib/gemstoneOptions";
 
+/**
+ * Field names align 1-to-1 with the GemChain /registration-requests body.
+ *
+ * GemChain required:  gemstoneType, originDescription
+ * GemChain optional:  weightCarats (string), mineName, mineLocation, mineCountry,
+ *                     miningPeriod, miningOrganization, shape, lengthMm, widthMm,
+ *                     heightMm, color, transparency, notes
+ */
 const schema = z.object({
   imageFileName: z.string().optional(),
-  weight: z.coerce.number().positive("Weight must be greater than 0"),
-  weightUnit: z.enum(["CT", "GRAM"]),
-  stoneReferenceNumber: z.string().min(1, "Stone reference number is required"),
+
+  // GemChain: gemstoneType (required)
+  gemstoneType: z.string().min(1, "Gem species / type is required"),
+
+  // GemChain: weightCarats (string — API accepts decimal string)
+  weightCarats: z
+    .string()
+    .min(1, "Weight is required")
+    .refine((v) => !isNaN(parseFloat(v)) && parseFloat(v) > 0, {
+      message: "Weight must be a positive number",
+    }),
+
+  // GemChain: shape
   shape: z.string().min(1, "Shape is required"),
-  height: z.coerce.number().positive("Height must be greater than 0"),
-  length: z.coerce.number().positive("Length must be greater than 0"),
-  width: z.coerce.number().positive("Width must be greater than 0"),
-  colour: z.string().min(1, "Colour is required"),
-  gemSpecies: z.string().min(1, "Gem species is required"),
+
+  // GemChain: lengthMm / widthMm / heightMm (strings)
+  lengthMm: z
+    .string()
+    .refine((v) => v === "" || (!isNaN(parseFloat(v)) && parseFloat(v) > 0), {
+      message: "Must be a positive number",
+    })
+    .optional(),
+  widthMm: z
+    .string()
+    .refine((v) => v === "" || (!isNaN(parseFloat(v)) && parseFloat(v) > 0), {
+      message: "Must be a positive number",
+    })
+    .optional(),
+  heightMm: z
+    .string()
+    .refine((v) => v === "" || (!isNaN(parseFloat(v)) && parseFloat(v) > 0), {
+      message: "Must be a positive number",
+    })
+    .optional(),
+
+  // GemChain: color
+  color: z.string().min(1, "Colour is required"),
+
+  // GemChain: transparency
   transparency: z.string().min(1, "Transparency/Clarity is required"),
-  nameOfMine: z.string().min(1, "Name of the mine is required"),
-  locationOfMine: z.string().min(1, "Location of mine is required"),
+
+  // GemChain: mineName, mineLocation, mineCountry
+  mineName: z.string().min(1, "Name of the mine is required"),
+  mineLocation: z.string().min(1, "Mine location is required"),
+  mineCountry: z.string().min(1, "Mine country is required"),
+
+  // GemChain: miningOrganization
   miningOrganization: z.string().min(1, "Mining organization is required"),
-  treatment: z.string().optional(),
-  description: z.string().optional(),
+
+  // GemChain: miningPeriod (optional)
+  miningPeriod: z.string().optional(),
+
+  // GemChain: originDescription (required) — short provenance statement
+  originDescription: z
+    .string()
+    .min(5, "Origin description is required (min 5 characters)"),
+
+  // GemChain: notes (replaces 'description')
+  notes: z.string().optional(),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -34,12 +86,16 @@ export default function AddStoneStep1Info() {
 
   const draft = JSON.parse(localStorage.getItem("stone_wizard_step1") || "{}");
 
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>({
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { weightUnit: "CT", ...draft },
+    defaultValues: { ...draft },
   });
 
-  const weightUnit = watch("weightUnit");
   const [fileName, setFileName] = useState<string | undefined>(draft.imageFileName);
 
   const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,124 +113,142 @@ export default function AddStoneStep1Info() {
     <AddStoneLayout
       currentStep={1}
       title="Stone Information"
-      subtitle="Enter information about the stone you want to upload (all fields marked with * are mandatory)"
+      subtitle="Enter information about the stone you want to register (fields marked with * are mandatory)"
       backPath="/stones"
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
 
+          {/* Image + Weight */}
           <FieldRow>
             <FormField id="image" label="Upload Image/Video" hint="Optional in this phase — no file is stored yet">
               <input id="image" type="file" accept="image/*,video/*" style={inputStyle} onChange={onFileChange} />
               {fileName && <span style={styles.fileChip}>{fileName}</span>}
             </FormField>
 
-            <FormField id="weight" label="Weight" required error={errors.weight?.message}>
-              <div style={styles.weightRow}>
-                <input
-                  id="weight"
-                  type="number"
-                  step="0.01"
-                  style={{ ...inputStyle, flex: 1 }}
-                  placeholder="Gem Stone weight in"
-                  {...register("weight")}
-                />
-                <div style={styles.unitToggle}>
-                  {(["CT", "GRAM"] as const).map((u) => (
-                    <button
-                      key={u}
-                      type="button"
-                      onClick={() => setValue("weightUnit", u)}
-                      style={{
-                        ...styles.unitBtn,
-                        ...(weightUnit === u ? styles.unitBtnActive : {}),
-                      }}
-                    >
-                      {u}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            <FormField id="weightCarats" label="Weight (carats)" required error={errors.weightCarats?.message}>
+              <input
+                id="weightCarats"
+                type="number"
+                step="0.01"
+                style={inputStyle}
+                placeholder="e.g. 2.45"
+                {...register("weightCarats")}
+              />
             </FormField>
           </FieldRow>
 
+          {/* Gem Type + Shape */}
           <FieldRow>
-            <FormField id="stoneReferenceNumber" label="Stone Reference Number" required error={errors.stoneReferenceNumber?.message}>
-              <input id="stoneReferenceNumber" type="text" style={inputStyle} placeholder="Please add stone reference number" {...register("stoneReferenceNumber")} />
+            <FormField id="gemstoneType" label="Gem Species / Type" required error={errors.gemstoneType?.message}>
+              <select id="gemstoneType" style={selectStyle} {...register("gemstoneType")}>
+                <option value="">Please select</option>
+                {GEM_SPECIES.map((g) => (
+                  <option key={g} value={g}>{g}</option>
+                ))}
+              </select>
             </FormField>
+
             <FormField id="shape" label="Shape" required error={errors.shape?.message}>
               <select id="shape" style={selectStyle} {...register("shape")}>
                 <option value="">Please select</option>
-                {SHAPES.map(s => <option key={s} value={s}>{s}</option>)}
+                {SHAPES.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
               </select>
             </FormField>
           </FieldRow>
 
+          {/* Dimensions */}
           <FieldRow>
-            <FormField id="height" label="Height (in mm)" required error={errors.height?.message}>
-              <input id="height" type="number" step="0.01" style={inputStyle} placeholder="Height of the stone" {...register("height")} />
+            <FormField id="lengthMm" label="Length (mm)" hint="Optional" error={errors.lengthMm?.message}>
+              <input id="lengthMm" type="number" step="0.01" style={inputStyle} placeholder="Length of the stone" {...register("lengthMm")} />
             </FormField>
-            <FormField id="length" label="Length (in mm)" required error={errors.length?.message}>
-              <input id="length" type="number" step="0.01" style={inputStyle} placeholder="Length of the stone" {...register("length")} />
+            <FormField id="widthMm" label="Width (mm)" hint="Optional" error={errors.widthMm?.message}>
+              <input id="widthMm" type="number" step="0.01" style={inputStyle} placeholder="Width of the stone" {...register("widthMm")} />
             </FormField>
           </FieldRow>
 
           <FieldRow>
-            <FormField id="width" label="Width (in mm)" required error={errors.width?.message}>
-              <input id="width" type="number" step="0.01" style={inputStyle} placeholder="Width of the stone" {...register("width")} />
+            <FormField id="heightMm" label="Height (mm)" hint="Optional" error={errors.heightMm?.message}>
+              <input id="heightMm" type="number" step="0.01" style={inputStyle} placeholder="Height of the stone" {...register("heightMm")} />
             </FormField>
-            <FormField id="colour" label="Colour" required error={errors.colour?.message}>
-              <select id="colour" style={selectStyle} {...register("colour")}>
+            <FormField id="color" label="Colour" required error={errors.color?.message}>
+              <select id="color" style={selectStyle} {...register("color")}>
                 <option value="">Please select</option>
-                {COLOURS.map(c => <option key={c} value={c}>{c}</option>)}
+                {COLOURS.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
               </select>
             </FormField>
           </FieldRow>
 
+          {/* Transparency */}
           <FieldRow>
-            <FormField id="gemSpecies" label="Gem Species" required error={errors.gemSpecies?.message}>
-              <select id="gemSpecies" style={selectStyle} {...register("gemSpecies")}>
-                <option value="">Please select</option>
-                {GEM_SPECIES.map(g => <option key={g} value={g}>{g}</option>)}
-              </select>
-            </FormField>
-            <FormField id="transparency" label="Transparency/Clarity" required error={errors.transparency?.message}>
+            <FormField id="transparency" label="Transparency / Clarity" required error={errors.transparency?.message}>
               <select id="transparency" style={selectStyle} {...register("transparency")}>
                 <option value="">Please select</option>
-                {TRANSPARENCY_OPTIONS.map(t => <option key={t} value={t}>{t}</option>)}
+                {TRANSPARENCY_OPTIONS.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
               </select>
             </FormField>
-          </FieldRow>
-
-          <FieldRow>
-            <FormField id="nameOfMine" label="Name of the Mine" required error={errors.nameOfMine?.message}>
-              <input id="nameOfMine" type="text" style={inputStyle} {...register("nameOfMine")} />
-            </FormField>
-            <FormField id="locationOfMine" label="Location of Mine" required error={errors.locationOfMine?.message}>
-              <select id="locationOfMine" style={selectStyle} {...register("locationOfMine")}>
-                <option value="">Select...</option>
-                {COUNTRIES.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </FormField>
-          </FieldRow>
-
-          <FieldRow>
             <FormField id="miningOrganization" label="Mining Organization" required error={errors.miningOrganization?.message}>
               <input id="miningOrganization" type="text" style={inputStyle} {...register("miningOrganization")} />
             </FormField>
-            <FormField id="treatment" label="Treatment" hint="Optional">
-              <input id="treatment" type="text" style={inputStyle} placeholder="e.g. No treatment" {...register("treatment")} />
+          </FieldRow>
+
+          {/* Mine info */}
+          <FieldRow>
+            <FormField id="mineName" label="Name of the Mine" required error={errors.mineName?.message}>
+              <input id="mineName" type="text" style={inputStyle} {...register("mineName")} />
+            </FormField>
+            <FormField id="mineLocation" label="Mine Location" required error={errors.mineLocation?.message}>
+              <input id="mineLocation" type="text" style={inputStyle} placeholder="e.g. Ratnapura District" {...register("mineLocation")} />
             </FormField>
           </FieldRow>
 
-          <FormField id="description" label="Description" hint="Optional">
-            <textarea id="description" style={{ ...inputStyle, minHeight: 90, resize: "vertical" as const }} {...register("description")} />
+          <FieldRow>
+            <FormField id="mineCountry" label="Mine Country" required error={errors.mineCountry?.message}>
+              <select id="mineCountry" style={selectStyle} {...register("mineCountry")}>
+                <option value="">Select country...</option>
+                {COUNTRIES.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </FormField>
+            <FormField id="miningPeriod" label="Mining Period" hint="Optional">
+              <input id="miningPeriod" type="text" style={inputStyle} placeholder="e.g. 2024-Q1" {...register("miningPeriod")} />
+            </FormField>
+          </FieldRow>
+
+          {/* Origin description (required by GemChain) */}
+          <FormField
+            id="originDescription"
+            label="Origin Description"
+            required
+            hint="A brief provenance statement — this is stored on-chain as the gem's origin record"
+            error={errors.originDescription?.message}
+          >
+            <textarea
+              id="originDescription"
+              style={{ ...inputStyle, minHeight: 80, resize: "vertical" as const }}
+              placeholder='e.g. "Natural blue sapphire mined in Ratnapura, Sri Lanka by Ceylon Gem Mining Co."'
+              {...register("originDescription")}
+            />
+          </FormField>
+
+          {/* Notes (replaces description) */}
+          <FormField id="notes" label="Additional Notes" hint="Optional">
+            <textarea
+              id="notes"
+              style={{ ...inputStyle, minHeight: 70, resize: "vertical" as const }}
+              {...register("notes")}
+            />
           </FormField>
 
           <div style={styles.actions}>
-            <PrimaryButton type="submit">
-              Next →
-            </PrimaryButton>
+            <PrimaryButton type="submit">Next →</PrimaryButton>
           </div>
 
         </div>
@@ -184,32 +258,6 @@ export default function AddStoneStep1Info() {
 }
 
 const styles: Record<string, React.CSSProperties> = {
-  weightRow: {
-    display: "flex",
-    gap: "var(--space-2)",
-    alignItems: "stretch",
-  },
-  unitToggle: {
-    display: "flex",
-    border: "1px solid var(--color-border-input)",
-    borderRadius: "var(--radius-base)",
-    overflow: "hidden",
-    flexShrink: 0,
-  },
-  unitBtn: {
-    padding: "0 var(--space-3)",
-    fontSize: "var(--text-xs)",
-    fontWeight: "var(--weight-medium)" as any,
-    fontFamily: "var(--font-sans)",
-    color: "var(--color-text-secondary)",
-    backgroundColor: "var(--color-surface)",
-    border: "none",
-    cursor: "pointer",
-  },
-  unitBtnActive: {
-    backgroundColor: "var(--color-text-primary)",
-    color: "var(--color-text-inverse)",
-  },
   fileChip: {
     display: "inline-block",
     marginTop: "var(--space-2)",

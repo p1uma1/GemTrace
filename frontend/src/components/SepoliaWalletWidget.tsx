@@ -1,66 +1,94 @@
 import React, { useEffect, useState } from "react";
 import {
-  fetchSepoliaBalance,
   getSavedWalletPasskey,
   registerWalletPasskey,
   signTransactionWithPasskey,
+  generateFrontendWallet,
+  encryptAndStoreVault,
+  getSavedFrontendWallet,
   PasskeyCredentialData,
 } from "../lib/sepoliaPasskeyWallet";
+import { participantApi } from "../api/endpoints";
+import { registerApprovedRolesOnGemChain } from "../api/gemchain";
 
 interface SepoliaWalletWidgetProps {
-  walletAddress: string;
+  walletAddress?: string;
   userEmail?: string;
   accountStatus?: string;
+  approvedRoles?: string[];
+  onWalletCreated?: () => void;
 }
 
 export default function SepoliaWalletWidget({
-  walletAddress,
+  walletAddress: initialWalletAddress,
   userEmail = "",
   accountStatus = "APPROVED",
+  approvedRoles = [],
+  onWalletCreated,
 }: SepoliaWalletWidgetProps) {
-  const [balance, setBalance] = useState<string>("0.0000");
-  const [loadingBalance, setLoadingBalance] = useState<boolean>(false);
+  const [currentAddress, setCurrentAddress] = useState<string>(initialWalletAddress || "");
   const [passkeyData, setPasskeyData] = useState<PasskeyCredentialData | null>(null);
   const [isRegistering, setIsRegistering] = useState<boolean>(false);
   const [isSigning, setIsSigning] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [isRegisteredOnGemChain, setIsRegisteredOnGemChain] = useState<boolean>(false);
 
   useEffect(() => {
-    if (walletAddress) {
-      setPasskeyData(getSavedWalletPasskey(walletAddress));
-      loadBalance();
+    if (initialWalletAddress) {
+      setCurrentAddress(initialWalletAddress);
+      setPasskeyData(getSavedWalletPasskey(initialWalletAddress));
     }
-  }, [walletAddress]);
-
-  const loadBalance = async () => {
-    if (!walletAddress) return;
-    setLoadingBalance(true);
-    const bal = await fetchSepoliaBalance(walletAddress);
-    setBalance(bal);
-    setLoadingBalance(false);
-  };
+  }, [initialWalletAddress]);
 
   const handleCopyAddress = () => {
-    if (!walletAddress) return;
-    navigator.clipboard.writeText(walletAddress);
+    if (!currentAddress) return;
+    navigator.clipboard.writeText(currentAddress);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleSetupPasskey = async () => {
-    if (!walletAddress) return;
     setIsRegistering(true);
     setStatusMessage(null);
     try {
-      const data = await registerWalletPasskey(walletAddress, userEmail);
+      let addr = currentAddress;
+      let walletData = getSavedFrontendWallet(addr);
+
+      // 1. Generate client-side wallet if missing
+      if (!addr || !walletData) {
+        walletData = generateFrontendWallet();
+        addr = walletData.address;
+        setCurrentAddress(addr);
+      }
+
+      // 2. Register WebAuthn Passkey credential on device
+      const data = await registerWalletPasskey(addr, userEmail);
       setPasskeyData(data);
+
+      // 3. Encrypt private key into AES-256-GCM Vault using WebAuthn credential ID
+      if (walletData) {
+        await encryptAndStoreVault(walletData, data.rawId);
+      }
+
+      // 4. Attach wallet address to backend participant profile
+      await participantApi.attachWallet(addr);
+
+      // 5. SIWE authentication & register approved roles on GemChain External API
+      if (approvedRoles && approvedRoles.length > 0) {
+        await registerApprovedRolesOnGemChain(approvedRoles, addr);
+        setIsRegisteredOnGemChain(true);
+      }
+
       setStatusMessage({
         type: "success",
-        text: "Biometric security enabled! You can now sign gemstone origin and transfer certificates using your fingerprint or face.",
+        text: "AES-256 Encrypted Vault created & biometric security active! You can now sign gemstone origin and transfer certificates using Touch ID / Face ID.",
       });
+
+      if (onWalletCreated) onWalletCreated();
     } catch (err: any) {
+      console.error("[SepoliaWalletWidget] Setup error:", err);
       setStatusMessage({
         type: "error",
         text: err.message || "Failed to set up Touch ID / Face ID security.",
@@ -71,12 +99,12 @@ export default function SepoliaWalletWidget({
   };
 
   const handleTestPasskeySigning = async () => {
-    if (!walletAddress) return;
+    if (!currentAddress) return;
     setIsSigning(true);
     setStatusMessage(null);
     try {
       const res = await signTransactionWithPasskey(
-        walletAddress,
+        currentAddress,
         `Authorize GemTrace Certificate Signature at ${new Date().toISOString()}`
       );
       if (res.authorized) {
@@ -95,7 +123,7 @@ export default function SepoliaWalletWidget({
     }
   };
 
-  if (!walletAddress) {
+  if (!currentAddress && accountStatus !== "APPROVED") {
     return (
       <div style={styles.card}>
         <div style={styles.topRow}>
@@ -106,13 +134,15 @@ export default function SepoliaWalletWidget({
           <span style={styles.badgePending}>Status: {accountStatus}</span>
         </div>
         <p style={styles.subtext}>
-          Your secure digital identity vault will be automatically issued once your compliance application is approved by administrators.
+          Your secure digital identity vault will be available for creation once your compliance application is approved by administrators.
         </p>
       </div>
     );
   }
 
-  const shortAddress = `${walletAddress.substring(0, 6)}...${walletAddress.substring(38)}`;
+  const shortAddress = currentAddress
+    ? `${currentAddress.substring(0, 6)}...${currentAddress.substring(38)}`
+    : "Not Generated Yet";
 
   return (
     <div style={styles.card}>
@@ -146,12 +176,12 @@ export default function SepoliaWalletWidget({
         </div>
 
         <div style={styles.infoBox}>
-          <span style={styles.infoLabel}>ETHEREUM BALANCE</span>
+          <span style={styles.infoLabel}>GEMCHAIN PROTOCOL</span>
           <div style={styles.row}>
             <span style={styles.highlightText}>
-              {loadingBalance ? "Checking..." : `${balance} Credits`}
+              {isRegisteredOnGemChain || passkeyData ? "Registered & Active" : "Pending Passkey"}
             </span>
-            <span style={styles.readyBadge}>⚡ Ready</span>
+            <span style={styles.readyBadge}>⚡ Protocol Ready</span>
           </div>
         </div>
       </div>
@@ -207,12 +237,12 @@ export default function SepoliaWalletWidget({
           </div>
           <div style={styles.advancedItem}>
             <span>Full Blockchain Address:</span>
-            <code style={styles.codeBlock}>{walletAddress}</code>
+            <code style={styles.codeBlock}>{currentAddress}</code>
           </div>
           <div style={styles.advancedItem}>
             <span>Network Explorer:</span>
             <a
-              href={`https://sepolia.etherscan.io/address/${walletAddress}`}
+              href={`https://sepolia.etherscan.io/address/${currentAddress}`}
               target="_blank"
               rel="noopener noreferrer"
               style={styles.link}
@@ -220,6 +250,14 @@ export default function SepoliaWalletWidget({
               View on Sepolia Etherscan ↗
             </a>
           </div>
+          {currentAddress && getSavedFrontendWallet(currentAddress)?.mnemonic && (
+            <div style={{ ...styles.advancedItem, marginTop: "8px", paddingTop: "8px", borderTop: "1px dashed #cbd5e1" }}>
+              <span>Secret Seed Phrase Backup:</span>
+              <code style={styles.codeBlock}>
+                {getSavedFrontendWallet(currentAddress)?.mnemonic}
+              </code>
+            </div>
+          )}
         </div>
       )}
     </div>

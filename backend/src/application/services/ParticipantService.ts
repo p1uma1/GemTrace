@@ -144,6 +144,9 @@ export class ParticipantService {
   }
 
   async getParticipantById(id: string) {
+    if (!id || id === "all" || id === "pending") {
+      throw new NotFoundError("Invalid participant ID");
+    }
     const p = await this.repo.findOne({
       where: { id },
       relations: ["roleRequests", "memberships", "blockchainIdentities"],
@@ -182,37 +185,6 @@ export class ParticipantService {
       }
     }
 
-    // Create/ensure Ethereum public wallet identity for participant
-    const blockchainRepo = AppDataSource.getRepository(BlockchainIdentity);
-    let ethIdentity = await blockchainRepo.findOne({
-      where: { participantId: participant.id, blockchainType: BlockchainType.ETHEREUM },
-    });
-
-    if (!ethIdentity) {
-      const wallet = Wallet.createRandom();
-      ethIdentity = blockchainRepo.create({
-        participantId: participant.id,
-        blockchainType: BlockchainType.ETHEREUM,
-        walletAddress: wallet.address,
-        status: "ACTIVE",
-      });
-      await blockchainRepo.save(ethIdentity);
-    } else if (ethIdentity.status !== "ACTIVE" || !ethIdentity.walletAddress) {
-      if (!ethIdentity.walletAddress) {
-        const wallet = Wallet.createRandom();
-        ethIdentity.walletAddress = wallet.address;
-      }
-      ethIdentity.status = "ACTIVE";
-      await blockchainRepo.save(ethIdentity);
-    }
-
-    // Automatically fund the newly approved participant with Sepolia Test ETH
-    if (ethIdentity && ethIdentity.walletAddress) {
-      this.sepoliaRelayerService.fundParticipantWallet(ethIdentity.walletAddress).catch((err) => {
-        console.error(`[ParticipantService] Background gas funding error for ${ethIdentity.walletAddress}:`, err);
-      });
-    }
-
     await this.emailService.sendApplicationApprovedEmail(
       participant.email,
       `${participant.firstName} ${participant.lastName}`,
@@ -221,6 +193,31 @@ export class ParticipantService {
     );
 
     return updated;
+  }
+
+  async attachWalletAddress(keycloakUserId: string, walletAddress: string) {
+    const participant = await this.repo.findOne({ where: { keycloakUserId } });
+    if (!participant) throw new NotFoundError("Participant profile not found");
+
+    const blockchainRepo = AppDataSource.getRepository(BlockchainIdentity);
+    let ethIdentity = await blockchainRepo.findOne({
+      where: { participantId: participant.id, blockchainType: BlockchainType.ETHEREUM },
+    });
+
+    if (!ethIdentity) {
+      ethIdentity = blockchainRepo.create({
+        participantId: participant.id,
+        blockchainType: BlockchainType.ETHEREUM,
+        walletAddress: walletAddress.toLowerCase(),
+        status: "ACTIVE",
+      });
+    } else {
+      ethIdentity.walletAddress = walletAddress.toLowerCase();
+      ethIdentity.status = "ACTIVE";
+    }
+
+    await blockchainRepo.save(ethIdentity);
+    return ethIdentity;
   }
 
   async fundParticipantGas(participantId: string) {

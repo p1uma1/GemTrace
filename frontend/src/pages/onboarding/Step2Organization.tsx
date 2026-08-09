@@ -68,24 +68,36 @@ export default function Step2Organization() {
           {/* Account type toggle */}
           <FormField id="accountType" label="Account Type" required error={errors.accountType?.message}>
             <div style={styles.typeToggle}>
-              {(["INDIVIDUAL", "ORGANIZATION"] as const).map(type => (
-                <label key={type} style={styles.typeOption} htmlFor={`accountType-${type}`}>
-                  <input
-                    id={`accountType-${type}`}
-                    type="radio"
-                    value={type}
-                    style={{ display: "none" }}
-                    {...register("accountType")}
-                  />
-                  <div style={{
-                    ...styles.typeCard,
-                    ...(accountType === type ? styles.typeCardSelected : {}),
-                  }}>
-                    <span style={styles.typeIcon}>{type === "INDIVIDUAL" ? "👤" : "🏢"}</span>
-                    <span style={styles.typeLabel}>{type === "INDIVIDUAL" ? "Individual" : "Organization Representative"}</span>
-                  </div>
-                </label>
-              ))}
+              {(["INDIVIDUAL", "ORGANIZATION"] as const).map(type => {
+                const isComingSoon = type === "ORGANIZATION";
+                return (
+                  <label
+                    key={type}
+                    style={{ ...styles.typeOption, ...(isComingSoon ? { cursor: "not-allowed", opacity: 0.6 } : {}) }}
+                    htmlFor={`accountType-${type}`}
+                  >
+                    <input
+                      id={`accountType-${type}`}
+                      type="radio"
+                      value={type}
+                      disabled={isComingSoon}
+                      style={{ display: "none" }}
+                      {...register("accountType")}
+                    />
+                    <div style={{
+                      ...styles.typeCard,
+                      ...(accountType === type ? styles.typeCardSelected : {}),
+                      position: "relative",
+                    }}>
+                      {isComingSoon && (
+                        <span style={styles.comingSoonBadge}>Coming Soon</span>
+                      )}
+                      <span style={styles.typeIcon}>{type === "INDIVIDUAL" ? "👤" : "🏢"}</span>
+                      <span style={styles.typeLabel}>{type === "INDIVIDUAL" ? "Individual" : "Organization Representative"}</span>
+                    </div>
+                  </label>
+                );
+              })}
             </div>
           </FormField>
 
@@ -173,6 +185,19 @@ const styles: Record<string, React.CSSProperties> = {
   typeCardSelected: {
     borderColor: "var(--color-text-primary)",
     boxShadow: "0 0 0 1px var(--color-text-primary)",
+  },
+  comingSoonBadge: {
+    position: "absolute",
+    top: "6px",
+    right: "6px",
+    backgroundColor: "#F3F4F6",
+    color: "#6B7280",
+    fontSize: "10px",
+    fontWeight: 600,
+    padding: "2px 6px",
+    borderRadius: "4px",
+    textTransform: "uppercase" as const,
+    letterSpacing: "0.05em",
   },
   typeIcon: {
     fontSize: "1.5rem",

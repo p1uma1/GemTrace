@@ -6,16 +6,21 @@ GemTrace is a decentralized supply chain traceability platform that provides ver
 
 ## 🚀 Quick Start
 
-### 1. Start Infrastructure (Keycloak & Postgres)
+### 1. Environment & Infrastructure
+```powershell
+# Copy environment template
+cp backend/.env.example .env
 
-```bash
+# Start Keycloak & PostgreSQL
 docker compose up -d
+
+# Initialize Keycloak SMTP & WebAuthn policies
+.\scripts\init-keycloak.ps1
 ```
 - **Keycloak Admin**: [http://localhost:8080](http://localhost:8080) (`admin` / `admin`)
-- **PostgreSQL**: `localhost:5432`
+- **PostgreSQL**: `localhost:5433`
 
 ### 2. Start Backend API
-
 ```bash
 cd backend
 npm install
@@ -25,7 +30,6 @@ npm run dev
 - **API Server**: [http://localhost:4000](http://localhost:4000)
 
 ### 3. Start Frontend App
-
 ```bash
 cd frontend
 npm install
@@ -35,11 +39,17 @@ npm run dev
 
 ---
 
+## 🛡️ Security & Blockchain Integration
+
+* **Keycloak Identity**: Standard Email & Password authentication and email verification.
+* **WebAuthn Passkeys**: Touch ID / Face ID / Windows Hello biometric protection for signing on-chain gemstone certificates.
+* **Sepolia Gas Relayer**: Automated gas token (`0.05 Sepolia ETH`) funding upon admin account approval, plus manual admin funding buttons.
+
+---
+
 ## 🏛️ System Architecture
 
 ### Modular Feature Architecture (`frontend/src/features/`)
-
-The application is structured into domain-driven modular subfolders, allowing developers to build individual role dashboards independently without affecting shared files:
 
 ```
 src/features/
@@ -62,17 +72,3 @@ src/features/
 | Email | Password | Role |
 | :--- | :--- | :--- |
 | `admin@gemtrace.io` | `Admin@1234` | **ADMIN** |
-
----
-
-## ✉️ Email Setup (Keycloak SMTP)
-
-To configure Keycloak verification emails, set your Gmail App Password in `.env` and run:
-
-```powershell
-# Copy backend env template
-cp backend/.env.example .env
-
-# Run Keycloak SMTP initialization script
-.\scripts\init-keycloak.ps1
-```

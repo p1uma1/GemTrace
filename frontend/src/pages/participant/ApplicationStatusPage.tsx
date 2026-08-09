@@ -119,12 +119,18 @@ export default function ApplicationStatusPage() {
         </div>
       </div>
 
-      {/* Sepolia Wallet & Passkey Security */}
-      {profile?.blockchainIdentities?.find((b: any) => b.blockchainType === "ETHEREUM")?.walletAddress && (
+      {/* Sepolia Wallet & Passkey Security Vault */}
+      {profile?.accountStatus === "APPROVED" && (
         <SepoliaWalletWidget
-          walletAddress={profile.blockchainIdentities.find((b: any) => b.blockchainType === "ETHEREUM").walletAddress}
+          walletAddress={profile?.blockchainIdentities?.find((b: any) => b.blockchainType === "ETHEREUM")?.walletAddress}
           userEmail={profile.email}
           accountStatus={profile.accountStatus}
+          approvedRoles={roleRequests.filter((rr: any) => rr.status === "APPROVED").map((rr: any) => rr.requestedRole)}
+          onWalletCreated={async () => {
+            const [p, rr] = await Promise.all([participantApi.getMe(), roleRequestApi.getMe()]);
+            setProfile(p.data);
+            setRoleRequests(rr.data);
+          }}
         />
       )}
 
